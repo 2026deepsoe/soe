@@ -15,7 +15,7 @@
   .safe-b { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
   .safe-t { padding-top: env(safe-area-inset-top); }
 
-  /* Dark */
+  /* Dark mode */
   .dark body { background: #0b1220; color: #e2e8f0; }
   .dark .bg-white { background: #1a2332 !important; }
   .dark .bg-slate-50 { background: #0b1220 !important; }
@@ -37,8 +37,8 @@
   .dark .bg-slate-200 { background: #2a3648 !important; }
   .dark .text-violet-700 { color: #c4b5fd !important; }
   .dark .text-violet-800 { color: #ddd6fe !important; }
-  .dark .bg-violet-50\/40 { background: #1a142e !important; }
   .dark .border-violet-200 { border-color: #4c1d95 !important; }
+  .dark .bg-violet-50\/40 { background: #1a142e !important; }
 
   .sticky-bar {
     position: sticky; bottom: 0;
@@ -60,9 +60,6 @@
   }
 
   .scroll-y { -webkit-overflow-scrolling: touch; }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
   .tab-btn { transition: all 0.18s; }
   .tab-btn.active { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
   .dark .tab-btn.active { background: #1a2332; }
@@ -70,26 +67,18 @@
   input:focus, select:focus, button:focus-visible {
     outline: 2px solid #10b981; outline-offset: 2px;
   }
-
-  /* Placeholder lebih jelas */
   input::placeholder { color: #94a3b8; opacity: 1; }
   .dark input::placeholder { color: #64748b; }
 
-  /* Sopir row hover */
   .sopir-row { transition: background 0.1s; }
   .sopir-row:focus-within { background: rgba(16,185,129,0.04); }
   .dark .sopir-row:focus-within { background: rgba(16,185,129,0.08); }
 
-  /* Fade mask untuk scroll */
   .mask-fade-b {
     mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
   }
-
-  /* Empty state */
   .empty-icon { font-size: 42px; opacity: 0.35; }
-
-  /* Disable text selection on decorative */
   .no-select { user-select: none; -webkit-user-select: none; }
 </style>
 </head>
@@ -107,20 +96,18 @@
 </header>
 
 <main class="max-w-5xl mx-auto p-3 pb-32 lg:pb-6">
-
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
 
     <!-- ============ FORM ============ -->
     <section class="bg-white rounded-xl shadow-sm p-3 sm:p-4 space-y-3 transition-colors">
 
-      <!-- Mode + Format -->
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Jenis</label>
           <select id="mode" onchange="onModeChange()"
             class="w-full mt-1 p-3 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold focus:border-emerald-500 transition">
-            <option value="th">TH — Telaga Hikmah</option>
-            <option value="sj">SJ — Selapan Jaya</option>
+            <option value="th">TH — Tandan Harian</option>
+            <option value="sj">SJ — Surat Jalan</option>
           </select>
         </div>
         <div>
@@ -135,7 +122,6 @@
         </div>
       </div>
 
-      <!-- Tanggal -->
       <div>
         <label class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Tanggal & Hari</label>
         <div class="mt-1 grid grid-cols-2 gap-2">
@@ -146,7 +132,6 @@
         </div>
       </div>
 
-      <!-- Header mandor + stats -->
       <div class="flex items-center justify-between pt-1">
         <div>
           <h2 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Mandor & WK</h2>
@@ -165,7 +150,6 @@
         ➕ Tambah WK
       </button>
 
-      <!-- Backup -->
       <div class="border-t pt-2 dark:border-slate-700 grid grid-cols-3 gap-2">
         <button onclick="exportData()"
           class="py-2.5 bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-bold rounded-lg text-xs transition">⬇ Export</button>
@@ -212,7 +196,7 @@
   </div>
 </main>
 
-<!-- STICKY BAR (mobile only) -->
+<!-- STICKY BAR (mobile) -->
 <div class="sticky-bar safe-b border-t border-slate-200 dark:border-slate-700 lg:hidden">
   <div class="max-w-5xl mx-auto px-3 py-2 flex gap-2">
     <button onclick="copyPesanAktif()"
@@ -321,8 +305,8 @@
 /* ============================================================
    KONSTANTA
    ============================================================ */
-const KEY = "pks_v7";
-const HIST_KEY = "pks_hist_v7";
+const KEY = "pks_v8";
+const HIST_KEY = "pks_hist_v8";
 const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 
@@ -346,35 +330,38 @@ const defaultTH = {
       WK("50", [ A("Rambang") ]),
       WK("74", [ A("Dedi"), A("Diki"), A("Tresno") ])
     ]),
+    M("Lando", [ WK("68", []), WK("77", []) ])
   ]
 };
 const defaultSJ = {
   tanggal: "2026-11-30",
   mandorList: [
     M("Purba", [ WK("19", []), WK("18", []), WK("33", []) ]),
-    M("Habibi", [ WK("17", []), WK("20", []), WK("53", []) ]),
-    M("Lando", [ WK("77", []), WK("68", []) ])
-
+    M("Habibi", [ WK("17", []), WK("20", []), WK("53", []) ])
   ]
 };
 
 let state = { mode: "th", fmt: "klasik", dark: false, th: clone(defaultTH), sj: clone(defaultSJ) };
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
-/* Undo buffer */
+/* ============================================================
+   UNDO SYSTEM
+   ============================================================ */
 let undoStack = null;
+let undoTimeout;
+
 function pushUndo(msg, restore){
   undoStack = { msg, restore };
   showUndo(msg);
 }
 function doUndo(){
   if(!undoStack) return;
-  undoStack.restore();
-  hideUndo();
-  toast("↶ Dibatalkan");
+  const fn = undoStack.restore;
   undoStack = null;
+  hideUndo();
+  fn();
+  toast("↶ Dibatalkan");
 }
-let undoTimeout;
 function showUndo(msg){
   const t = document.getElementById("undoToast");
   document.getElementById("undoMsg").textContent = msg;
@@ -387,16 +374,46 @@ function hideUndo(){
 }
 
 /* ============================================================
+   PRESERVE FOCUS (untuk hapus/tambah)
+   ============================================================ */
+function preserveFocus(callback){
+  const active = document.activeElement;
+  let marker = null;
+  if(active && active.tagName === "INPUT" && active.dataset.mi !== undefined){
+    marker = {
+      mi: active.dataset.mi,
+      wi: active.dataset.wi,
+      ai: active.dataset.ai,
+      selStart: active.selectionStart,
+      selEnd: active.selectionEnd
+    };
+  }
+  callback();
+  if(marker && marker.mi !== undefined){
+    const sel = `[data-mi="${marker.mi}"][data-wi="${marker.wi}"][data-ai="${marker.ai}"]`;
+    const el = document.querySelector(sel);
+    if(el){
+      el.focus();
+      if(marker.selStart !== undefined && el.setSelectionRange){
+        try { el.setSelectionRange(marker.selStart, marker.selEnd); } catch(_){}
+      }
+    }
+  }
+}
+
+/* ============================================================
    TANGGAL
    ============================================================ */
 function tanggalKeHari(iso){
   if(!iso) return "";
   const [y,m,d] = iso.split("-").map(Number);
+  if(!y || !m || !d) return "";
   return HARI[new Date(y, m-1, d).getDay()];
 }
 function formatTanggalIndo(iso){
   if(!iso) return "";
   const [y,m,d] = iso.split("-").map(Number);
+  if(!y || !m || !d) return "";
   const dt = new Date(y, m-1, d);
   return `${HARI[dt.getDay()]}, ${d} ${BULAN[m-1]} ${y}`;
 }
@@ -415,7 +432,6 @@ function updateStats(){
   const totalWK = d.mandorList.reduce((s,m) => s + m.wkList.length, 0);
   document.getElementById("stats").textContent = `${d.mandorList.length} mandor • ${totalWK} WK`;
 
-  /* badge di tab */
   const thWk = state.th.mandorList.reduce((s,m) => s + m.wkList.length, 0);
   const sjWk = state.sj.mandorList.reduce((s,m) => s + m.wkList.length, 0);
   document.getElementById("cntTH").textContent = thWk > 0 ? `(${thWk})` : "";
@@ -447,7 +463,6 @@ function renderMandorContainer(){
     const card = document.createElement("div");
     card.className = "border border-violet-200 dark:border-violet-800 rounded-xl bg-violet-50/40 dark:bg-violet-950/20 p-2.5";
 
-    /* HEAD */
     const head = document.createElement("div");
     head.className = "flex items-center gap-2 mb-2";
     head.innerHTML = `
@@ -461,10 +476,8 @@ function renderMandorContainer(){
     `;
     card.appendChild(head);
 
-    /* WK */
     m.wkList.forEach((w, wi) => card.appendChild(buildWKCard(m, w, mi, wi)));
 
-    /* Add WK */
     const addBtn = document.createElement("button");
     addBtn.textContent = "+ WK untuk " + (m.nama || "mandor");
     addBtn.className = "w-full mt-1 py-2 text-[11px] font-bold text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-800 border border-dashed border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:hover:bg-violet-950/40 rounded-lg transition active:scale-[0.99]";
@@ -500,7 +513,8 @@ function buildWKCard(m, w, mi, wi){
       row.className = "sopir-row flex items-center gap-1 mt-1 rounded-md px-1 py-0.5";
       row.innerHTML = `
         <span class="text-[11px] text-slate-500 w-5 text-center shrink-0 no-select">${ai+1}.</span>
-        <input value="${esc(a.nama)}" placeholder="Nama sopir"
+        <input data-mi="${mi}" data-wi="${wi}" data-ai="${ai}"
+          value="${esc(a.nama)}" placeholder="Nama sopir"
           oninput="setArmada(${mi},${wi},${ai}, this.value)"
           autocomplete="off"
           class="flex-1 min-w-0 p-2 text-sm rounded-md border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 focus:border-emerald-500 transition">
@@ -549,8 +563,10 @@ function toggleLibur(mi, wi, val){
 function hapusWK(mi, wi){
   const w = state[state.mode].mandorList[mi].wkList[wi];
   const snapshot = clone(state[state.mode].mandorList[mi].wkList);
-  state[state.mode].mandorList[mi].wkList.splice(wi, 1);
-  save(); renderMandorContainer(); generate();
+  preserveFocus(() => {
+    state[state.mode].mandorList[mi].wkList.splice(wi, 1);
+    save(); renderMandorContainer(); generate();
+  });
   pushUndo(`WK ${w.wk} dihapus`, () => {
     state[state.mode].mandorList[mi].wkList = snapshot;
     save(); renderMandorContainer(); generate();
@@ -558,30 +574,25 @@ function hapusWK(mi, wi){
 }
 
 function tambahArmada(mi, wi){
+  const newIdx = state[state.mode].mandorList[mi].wkList[wi].armada.length;
   state[state.mode].mandorList[mi].wkList[wi].armada.push(A(""));
   save(); renderMandorContainer(); generate();
   setTimeout(() => {
-    const cards = document.querySelectorAll("#mandorContainer > div");
-    if(cards[mi]){
-      const wkCards = cards[mi].querySelectorAll(":scope > div.border.rounded-lg");
-      const target = wkCards[wi];
-      if(target){
-        const inputs = target.querySelectorAll("input[type=text]");
-        if(inputs.length) inputs[inputs.length-1].focus();
-      }
-    }
+    const el = document.querySelector(`[data-mi="${mi}"][data-wi="${wi}"][data-ai="${newIdx}"]`);
+    if(el) el.focus();
   }, 50);
 }
 
 function hapusArmada(mi, wi, ai){
-  state[state.mode].mandorList[mi].wkList[wi].armada.splice(ai, 1);
-  save(); renderMandorContainer(); generate();
+  preserveFocus(() => {
+    state[state.mode].mandorList[mi].wkList[wi].armada.splice(ai, 1);
+    save(); renderMandorContainer(); generate();
+  });
 }
 
 function setArmada(mi, wi, ai, val){
   state[state.mode].mandorList[mi].wkList[wi].armada[ai].nama = val;
   save(); generate();
-  updateStats();
 }
 
 /* ============================================================
@@ -599,7 +610,6 @@ function openTambahWK(mandorIdx){
     `<option value="${i}" ${i === wkTargetMandor ? "selected" : ""}>${esc(m.nama) || "(tanpa nama)"}</option>`
   ).join("");
 
-  /* Quick picker: WK yang belum dipakai (max 20 terdekat) */
   const used = new Set();
   data.mandorList.forEach(m => m.wkList.forEach(w => used.add(w.wk)));
   const q = document.getElementById("quickWK");
@@ -609,6 +619,7 @@ function openTambahWK(mandorIdx){
     const s = String(i);
     if(used.has(s)) continue;
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.textContent = s;
     btn.className = "text-xs py-2 rounded bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 font-bold active:scale-95 transition";
     btn.onclick = () => { document.getElementById("mWkNum").value = s; };
@@ -719,7 +730,7 @@ function generate(){
 }
 
 /* ============================================================
-   TAB
+   TAB & MODE
    ============================================================ */
 function switchTab(mode){
   document.querySelectorAll(".tab-btn").forEach(b => {
@@ -740,10 +751,6 @@ function onModeChange(){
   generate();
   switchTab(state.mode);
   save();
-  /* scroll ke atas form saat ganti mode */
-  if(window.innerWidth < 1024){
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
 }
 
 function loadFields(){
@@ -767,23 +774,21 @@ function askConfirm(title, info, cb, danger){
   document.getElementById("modalConfirm").classList.remove("hidden");
 }
 function confirmAction(){
-  closeModal("modalConfirm");
-  if(confirmCallback) confirmCallback();
+  const cb = confirmCallback;
   confirmCallback = null;
+  closeModal("modalConfirm");
+  if(cb) cb();
 }
 
 /* ============================================================
    KIRIM & COPY
    ============================================================ */
-let pendingKirimMode = null;
-
 function kirimWATab(mode){
   const pesan = buildPesan(mode);
-  if(pesan.split("\n").length > 20){
-    pendingKirimMode = mode;
-    askConfirm("📤 Kirim WA?", `Pesan ${pesan.split("\n").length} baris. Yakin kirim ke WhatsApp?`, () => {
-      doKirim(pendingKirimMode);
-      pendingKirimMode = null;
+  const lines = pesan.split("\n").length;
+  if(lines > 20){
+    askConfirm("📤 Kirim WA?", `Pesan ${lines} baris. Yakin kirim ke WhatsApp?`, () => {
+      doKirim(mode);
     });
     return;
   }
@@ -803,9 +808,14 @@ async function copyPesan(mode){
   try { await navigator.clipboard.writeText(txt); toast("📋 Disalin"); }
   catch(e){
     const ta = document.createElement("textarea");
-    ta.value = txt; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); document.body.removeChild(ta);
-    toast("📋 Disalin");
+    ta.value = txt;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast("📋 Disalin"); }
+    catch(err){ toast("⚠️ Gagal salin"); }
+    document.body.removeChild(ta);
   }
 }
 function copyPesanAktif(){
@@ -824,13 +834,14 @@ function openFullscreen(mode){
   document.getElementById("modalFS").classList.remove("hidden");
 }
 async function copyFS(){
-  try { await navigator.clipboard.writeText(document.getElementById("fsContent").textContent); toast("📋 Disalin"); }
-  catch(e){ toast("⚠️ Gagal"); }
+  const txt = document.getElementById("fsContent").textContent;
+  try { await navigator.clipboard.writeText(txt); toast("📋 Disalin"); }
+  catch(e){ toast("⚠️ Gagal salin"); }
 }
 function kirimFS(){ closeModal("modalFS"); doKirim(fsMode); }
 
 /* ============================================================
-   DARK
+   DARK MODE
    ============================================================ */
 function toggleDark(){
   state.dark = !state.dark;
@@ -857,7 +868,12 @@ document.addEventListener("keydown", e => {
    ============================================================ */
 function save(){
   state[state.mode].tanggal = document.getElementById("tanggal").value;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch(e){
+    console.error("Save gagal:", e);
+    toast("⚠️ Penyimpanan penuh! Backup manual!");
+  }
 }
 
 function pushHistori(snapshot){
@@ -866,7 +882,7 @@ function pushHistori(snapshot){
     hist.unshift({ at: new Date().toISOString(), data: snapshot });
     hist = hist.slice(0, 5);
     localStorage.setItem(HIST_KEY, JSON.stringify(hist));
-  } catch(e){}
+  } catch(e){ console.error("Histori gagal:", e); }
 }
 
 function openHistori(){
@@ -878,8 +894,8 @@ function openHistori(){
   } else {
     box.innerHTML = hist.map((h, i) => {
       const tgl = new Date(h.at).toLocaleString("id-ID", { dateStyle:"short", timeStyle:"short" });
-      const thWk = h.data.th.mandorList.reduce((s,m)=>s+m.wkList.length,0);
-      const sjWk = h.data.sj.mandorList.reduce((s,m)=>s+m.wkList.length,0);
+      const thWk = (h.data.th?.mandorList||[]).reduce((s,m)=>s+(m.wkList?.length||0),0);
+      const sjWk = (h.data.sj?.mandorList||[]).reduce((s,m)=>s+(m.wkList?.length||0),0);
       return `
         <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg p-2.5">
           <div class="flex-1 min-w-0">
@@ -900,7 +916,8 @@ function restoreHistori(idx){
   askConfirm("Muat snapshot?",
     `Snapshot ${new Date(hist[idx].at).toLocaleString("id-ID")}. Data saat ini akan diganti (bisa di-undo).`,
     () => {
-      pushUndo("Snapshot sebelumnya", () => {});
+      /* ✅ FIX Bug #1: snapshot sebelum overwrite */
+      const snapshot = clone(state);
       state.th = hist[idx].data.th;
       state.sj = hist[idx].data.sj;
       if(hist[idx].data.fmt) state.fmt = hist[idx].data.fmt;
@@ -909,6 +926,14 @@ function restoreHistori(idx){
       loadFields(); renderMandorContainer(); generate(); save();
       closeModal("modalHistori");
       toast("✅ Snapshot dimuat");
+      /* ✅ UNDO yang benar */
+      pushUndo("Snapshot dimuat", () => {
+        state = snapshot;
+        applyDark();
+        document.getElementById("mode").value = state.mode;
+        document.getElementById("fmt").value = state.fmt;
+        loadFields(); renderMandorContainer(); generate(); switchTab(state.mode); save();
+      });
     });
 }
 
@@ -927,10 +952,12 @@ function resetForm(){
       onModeChange();
       toast("↺ Direset");
       pushUndo("Reset data", () => {
+        /* ✅ FIX Bug #2: applyDark saat restore */
         state = snapshot;
+        applyDark();
         document.getElementById("mode").value = state.mode;
         document.getElementById("fmt").value = state.fmt;
-        onModeChange();
+        loadFields(); renderMandorContainer(); generate(); switchTab(state.mode); save();
       });
     }, true);
 }
@@ -940,7 +967,7 @@ function resetForm(){
    ============================================================ */
 function exportData(){
   pushHistori(clone(state));
-  const data = { _meta: { app: "pks-armada", version: 7, exportedAt: new Date().toISOString() }, state };
+  const data = { _meta: { app: "pks-armada", version: 8, exportedAt: new Date().toISOString() }, state };
   const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -954,6 +981,15 @@ function exportData(){
   toast("💾 Backup diunduh");
 }
 
+function isValidBackup(s){
+  if(!s || typeof s !== "object") return false;
+  if(!s.th || !s.sj) return false;
+  if(typeof s.th !== "object" || typeof s.sj !== "object") return false;
+  const thOk = Array.isArray(s.th.mandorList) || Array.isArray(s.th.wkList);
+  const sjOk = Array.isArray(s.sj.mandorList) || Array.isArray(s.sj.wkList);
+  return thOk && sjOk;
+}
+
 function importData(event){
   const file = event.target.files[0];
   if(!file) return;
@@ -962,14 +998,17 @@ function importData(event){
     try {
       const parsed = JSON.parse(e.target.result);
       const newState = parsed.state || parsed;
-      if(!newState.th || !newState.sj){ toast("⚠️ File tidak valid"); return; }
+      /* ✅ FIX Bug #6: validasi struktur */
+      if(!isValidBackup(newState)){ toast("⚠️ File tidak valid"); return; }
       askConfirm("Import data?",
         "Data saat ini akan diganti (bisa di-undo).",
         () => {
-          pushHistori(clone(state));
           const snapshot = clone(state);
-          migrate(newState);
-          state = newState;
+          pushHistori(clone(state));
+          /* deep clone agar tidak share ref dengan object parsed */
+          const importState = clone(newState);
+          migrate(importState);
+          state = importState;
           document.getElementById("mode").value = state.mode || "th";
           document.getElementById("fmt").value = state.fmt || "klasik";
           loadFields(); renderMandorContainer(); generate(); switchTab(state.mode); save();
@@ -977,6 +1016,7 @@ function importData(event){
           toast("✅ Import berhasil");
           pushUndo("Import data", () => {
             state = snapshot;
+            applyDark();
             document.getElementById("mode").value = state.mode;
             document.getElementById("fmt").value = state.fmt;
             loadFields(); renderMandorContainer(); generate(); switchTab(state.mode); save();
@@ -999,17 +1039,25 @@ function migrate(s){
       d.wkList.forEach(w => {
         const m = w.mandor || "(tanpa nama)";
         if(!byMandor[m]) byMandor[m] = [];
-        byMandor[m].push({ wk: w.wk, libur: !!w.libur, armada: (w.armada||[]).map(a => ({ nama: a.nama || "" })) });
+        byMandor[m].push({
+          wk: String(w.wk || ""),
+          libur: !!w.libur,
+          armada: (w.armada||[]).map(a => ({ nama: String(a?.nama || "") }))
+        });
       });
       d.mandorList = Object.keys(byMandor).map(nama => ({ nama, wkList: byMandor[nama] }));
       delete d.wkList;
     }
-    if(!d.mandorList) d.mandorList = [];
+    if(!Array.isArray(d.mandorList)) d.mandorList = [];
     d.mandorList.forEach(m => {
-      if(!m.wkList) m.wkList = [];
+      if(!m || typeof m !== "object") return;
+      if(!m.nama) m.nama = "";
+      if(!Array.isArray(m.wkList)) m.wkList = [];
       m.wkList.forEach(w => {
+        if(!w || typeof w !== "object") return;
         if(w.libur === undefined) w.libur = false;
-        w.armada = (w.armada || []).map(a => ({ nama: a.nama || "" }));
+        if(!Array.isArray(w.armada)) w.armada = [];
+        w.armada = w.armada.map(a => ({ nama: String(a?.nama || "") }));
       });
     });
   });
@@ -1020,13 +1068,17 @@ function load(){
     const s = localStorage.getItem(KEY);
     if(!s) return false;
     const p = JSON.parse(s);
-    if(!p.th || !p.sj) return false;
+    if(!isValidBackup(p)) return false;
     migrate(p);
     state = p;
     if(!state.fmt) state.fmt = "klasik";
     if(state.dark === undefined) state.dark = false;
+    if(state.mode !== "th" && state.mode !== "sj") state.mode = "th";
     return true;
-  } catch(e){ return false; }
+  } catch(e){
+    console.error("Load gagal:", e);
+    return false;
+  }
 }
 
 /* ============================================================
