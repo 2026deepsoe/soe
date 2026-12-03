@@ -58,7 +58,7 @@
 
   /* Scroll to top */
   .scroll-top-btn {
-    position: fixed; bottom: 88px; right: 16px;
+    position: fixed; bottom: 96px; right: 16px;
     width: 42px; height: 42px; border-radius: 50%;
     background: white; box-shadow: 0 4px 16px rgba(0,0,0,0.18);
     display: flex; align-items: center; justify-content: center;
@@ -139,7 +139,7 @@
   .empty-icon { font-size: 36px; opacity: 0.35; }
   .no-select { user-select: none; -webkit-user-select: none; }
 
-  /* ========== TAB SWITCHER (mobile) ========== */
+  /* ========== TAB SWITCHER (mobile, di sticky bar) ========== */
   .mode-tab {
     flex: 1;
     padding: 11px 14px;
@@ -186,7 +186,6 @@
   /* Desktop: tampilkan kedua kolom */
   @media (min-width: 1024px) {
     .panel-mode { display: block !important; }
-    .mode-tabs-wrap { display: none; }
     .sticky-bar { display: none; }
   }
 </style>
@@ -200,13 +199,13 @@
 <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-sm safe-t">
   <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center gap-2">
     <div class="flex-1 min-w-0">
-      <h1 class="text-base sm:text-lg font-bold text-emerald-800 truncate">🚛 List Armada PKS</h1>
+      <h1 class="text-base sm:text-lg font-bold text-emerald-800 truncate">List Armada PKS</h1>
       <p id="saveIndicator" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium leading-none mt-0.5">✓ Tersimpan otomatis</p>
     </div>
     <button onclick="openHistori()" aria-label="Histori backup" title="Histori Backup"
-      class="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 active:scale-95 transition flex items-center justify-center text-lg">🕘</button>
+      class="h-10 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 active:scale-95 transition flex items-center justify-center text-xs font-bold text-slate-600 dark:text-slate-300">Histori</button>
     <button onclick="toggleDark()" id="darkBtn" aria-label="Toggle dark mode" title="Mode Gelap"
-      class="w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 active:scale-95 transition flex items-center justify-center text-lg">🌙</button>
+      class="h-10 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 active:scale-95 transition flex items-center justify-center text-xs font-bold text-slate-600 dark:text-slate-300">Gelap</button>
   </div>
 </header>
 
@@ -235,28 +234,13 @@
       <div>
         <label for="searchInput" class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide block mb-1">Cari Mandor / No. WK / Sopir</label>
         <div class="relative flex items-center">
-          <span class="absolute left-3 text-slate-400 text-sm pointer-events-none">🔍</span>
           <input id="searchInput" type="text" placeholder="Ketik nama sopir, mandor, atau angka WK..." oninput="onSearchChange(this.value)"
-            class="w-full pl-9 pr-9 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:border-emerald-500 transition">
+            class="w-full pl-3 pr-9 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:border-emerald-500 transition">
           <button id="clearSearchBtn" onclick="clearSearch()" aria-label="Hapus pencarian"
             class="hidden absolute right-2 w-7 h-7 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold">✕</button>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- TAB SWITCHER (mobile only) -->
-  <div class="mode-tabs-wrap bg-white rounded-xl shadow-sm p-1.5 mb-3 flex gap-1.5 transition-colors">
-    <button class="mode-tab active" data-mode="th" onclick="switchMode('th')">
-      <span>🏭</span>
-      <span>PKS TH</span>
-      <span class="text-[11px] opacity-85 font-semibold" id="tabCountTH"></span>
-    </button>
-    <button class="mode-tab" data-mode="sj" onclick="switchMode('sj')">
-      <span>🏢</span>
-      <span>PKS SJ</span>
-      <span class="text-[11px] opacity-85 font-semibold" id="tabCountSJ"></span>
-    </button>
   </div>
 
   <!-- 2 KOLOM (desktop) / 1 panel aktif (mobile) -->
@@ -273,7 +257,7 @@
         <div class="flex items-center gap-1.5">
           <button onclick="clearArmadaMode('th')" title="Kosongkan nama sopir saja untuk jadwal baru"
             class="text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-2.5 py-1.5 rounded-lg transition active:scale-95">
-            🧹 Kosongkan Sopir
+            Kosongkan Sopir
           </button>
           <button onclick="openTambahMandor('th')"
             class="text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 px-2.5 py-1.5 rounded-lg transition active:scale-95 shadow-sm">
@@ -288,7 +272,7 @@
 
       <button onclick="openTambahWK('th')"
         class="w-full py-3 border-2 border-dashed border-emerald-500 text-emerald-700 font-bold rounded-xl text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/30 active:scale-[0.99] transition">
-        ➕ Tambah WK TH
+        Tambah WK TH
       </button>
 
       <!-- Preview TH -->
@@ -296,9 +280,8 @@
         <div class="flex items-center justify-between mb-1.5">
           <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Preview Pesan TH</h3>
           <div class="flex gap-1.5">
-            <button onclick="copyPesan('th')" title="Salin teks" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">📋 Salin</button>
-            <button onclick="kirimWATab('th')" title="Kirim ke WhatsApp" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">📤 WA</button>
-            <button onclick="openFullscreen('th')" aria-label="Fullscreen" title="Layar Penuh" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 active:scale-[0.97] text-slate-700 dark:text-slate-200 text-[11px] font-bold rounded-md transition">⛶</button>
+            <button onclick="copyPesan('th')" title="Salin teks" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">Salin</button>
+            <button onclick="openFullscreen('th')" aria-label="Fullscreen" title="Layar Penuh" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 active:scale-[0.97] text-slate-700 dark:text-slate-200 text-[11px] font-bold rounded-md transition">Layar Penuh</button>
           </div>
         </div>
         <pre id="outTH" class="bg-emerald-50 text-slate-800 text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[35vh] overflow-y-auto scroll-y font-sans">—</pre>
@@ -316,7 +299,7 @@
         <div class="flex items-center gap-1.5">
           <button onclick="clearArmadaMode('sj')" title="Kosongkan nama sopir saja untuk jadwal baru"
             class="text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-2.5 py-1.5 rounded-lg transition active:scale-95">
-            🧹 Kosongkan Sopir
+            Kosongkan Sopir
           </button>
           <button onclick="openTambahMandor('sj')"
             class="text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 px-2.5 py-1.5 rounded-lg transition active:scale-95 shadow-sm">
@@ -331,7 +314,7 @@
 
       <button onclick="openTambahWK('sj')"
         class="w-full py-3 border-2 border-dashed border-sky-500 text-sky-700 font-bold rounded-xl text-sm hover:bg-sky-50 dark:hover:bg-sky-950/30 active:scale-[0.99] transition">
-        ➕ Tambah WK SJ
+        Tambah WK SJ
       </button>
 
       <!-- Preview SJ -->
@@ -339,9 +322,8 @@
         <div class="flex items-center justify-between mb-1.5">
           <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Preview Pesan SJ</h3>
           <div class="flex gap-1.5">
-            <button onclick="copyPesan('sj')" title="Salin teks" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">📋 Salin</button>
-            <button onclick="kirimWATab('sj')" title="Kirim ke WhatsApp" class="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-700 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">📤 WA</button>
-            <button onclick="openFullscreen('sj')" aria-label="Fullscreen" title="Layar Penuh" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 active:scale-[0.97] text-slate-700 dark:text-slate-200 text-[11px] font-bold rounded-md transition">⛶</button>
+            <button onclick="copyPesan('sj')" title="Salin teks" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">Salin</button>
+            <button onclick="openFullscreen('sj')" aria-label="Fullscreen" title="Layar Penuh" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 active:scale-[0.97] text-slate-700 dark:text-slate-200 text-[11px] font-bold rounded-md transition">Layar Penuh</button>
           </div>
         </div>
         <pre id="outSJ" class="bg-sky-50 text-slate-800 text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[35vh] overflow-y-auto scroll-y font-sans">—</pre>
@@ -352,32 +334,25 @@
   <!-- Backup bar -->
   <div class="bg-white rounded-xl shadow-sm p-3 mt-3 grid grid-cols-3 gap-2 transition-colors">
     <button onclick="exportData()"
-      class="py-2.5 bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-bold rounded-lg text-xs transition">⬇ Export JSON</button>
+      class="py-2.5 bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-bold rounded-lg text-xs transition">Export JSON</button>
     <button onclick="document.getElementById('importFile').click()"
-      class="py-2.5 bg-violet-500 hover:bg-violet-600 active:scale-[0.98] text-white font-bold rounded-lg text-xs transition">⬆ Import JSON</button>
+      class="py-2.5 bg-violet-500 hover:bg-violet-600 active:scale-[0.98] text-white font-bold rounded-lg text-xs transition">Import JSON</button>
     <button onclick="resetForm()" aria-label="Reset"
-      class="py-2.5 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg text-xs transition active:scale-[0.98]">↺ Reset Awal</button>
+      class="py-2.5 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg text-xs transition active:scale-[0.98]">Reset Awal</button>
     <input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)">
   </div>
 </main>
 
-<!-- STICKY BOTTOM ACTION BAR (MOBILE ONLY) -->
+<!-- STICKY BOTTOM TAB SWITCHER (MOBILE ONLY) -->
 <div class="sticky-bar px-3 py-2 safe-b">
-  <div class="max-w-md mx-auto flex items-center gap-2">
-    <button onclick="openFullscreen(state.activeMode)" aria-label="Lihat Preview Penuh"
-      class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs active:scale-95 transition flex items-center gap-1">
-      <span>👁️</span>
-      <span id="mobileBarSummary">0 armada</span>
+  <div class="max-w-md mx-auto flex items-center gap-1.5">
+    <button class="mode-tab active" data-mode="th" onclick="switchMode('th')">
+      <span>PKS TH</span>
+      <span class="text-[11px] opacity-85 font-semibold" id="tabCountTH"></span>
     </button>
-    <button onclick="copyPesan(state.activeMode)"
-      class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
-      <span>📋</span>
-      <span>Salin <span class="uppercase" id="mobileBarLabelCopy">TH</span></span>
-    </button>
-    <button onclick="kirimWATab(state.activeMode)" id="mobileBarWaBtn"
-      class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
-      <span>📤</span>
-      <span>Kirim WA <span class="uppercase" id="mobileBarLabelWA">TH</span></span>
+    <button class="mode-tab" data-mode="sj" onclick="switchMode('sj')">
+      <span>PKS SJ</span>
+      <span class="text-[11px] opacity-85 font-semibold" id="tabCountSJ"></span>
     </button>
   </div>
 </div>
@@ -389,7 +364,7 @@
 <div id="modalWK" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalWK')closeModal('modalWK')">
   <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-sm shadow-2xl sheet-anim sm:modal-anim safe-b" onclick="event.stopPropagation()">
     <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-300 mb-3" id="modalWKTitle">➕ Tambah WK</h3>
+    <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-300 mb-3" id="modalWKTitle">Tambah WK</h3>
     <label for="mMandor" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Mandor</label>
     <select id="mMandor" class="w-full mt-1 p-3 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold mb-3"></select>
     <label for="mWkNum" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Nomor WK</label>
@@ -410,7 +385,7 @@
 <div id="modalMandor" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalMandor')closeModal('modalMandor')">
   <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-sm shadow-2xl sheet-anim sm:modal-anim safe-b" onclick="event.stopPropagation()">
     <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-violet-800 dark:text-violet-300 mb-3" id="modalMandorTitle">👤 Mandor Baru</h3>
+    <h3 class="text-base font-bold text-violet-800 dark:text-violet-300 mb-3" id="modalMandorTitle">Mandor Baru</h3>
     <label for="mMandorNama" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Nama Mandor</label>
     <input id="mMandorNama" type="text" placeholder="cth: Rangga" autocomplete="off" onkeydown="if(event.key==='Enter')confirmTambahMandor()"
       class="w-full mt-1 p-3 rounded-lg border border-slate-300 dark:border-slate-600 focus:border-violet-500 mb-4">
@@ -427,8 +402,8 @@
 <div id="modalBulk" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalBulk')closeModal('modalBulk')">
   <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-md shadow-2xl sheet-anim sm:modal-anim safe-b" onclick="event.stopPropagation()">
     <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-300 mb-1" id="modalBulkTitle">📋 Tempel Daftar Sopir</h3>
-    <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Tempel daftar nama sopir dari WA (satu nama per baris). Nomor urut di depan nama akan dibersihkan otomatis.</p>
+    <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-300 mb-1" id="modalBulkTitle">Tempel Daftar Sopir</h3>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Tempel daftar nama sopir dari WA (satu nama per baris). Nomor urut di depan nama akan dibersihkan otomatis. Nama duplikat akan dilewati.</p>
     <textarea id="bulkTextarea" rows="6" placeholder="1. Budi&#10;2. Andi&#10;3. Slamet"
       class="w-full p-3 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:border-emerald-500 mb-3"></textarea>
     <div class="flex gap-2">
@@ -444,7 +419,7 @@
 <div id="modalHistori" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalHistori')closeModal('modalHistori')">
   <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-md shadow-2xl sheet-anim sm:modal-anim safe-b max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
     <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-sky-800 dark:text-sky-300 mb-3">🕘 Histori (5 terakhir)</h3>
+    <h3 class="text-base font-bold text-sky-800 dark:text-sky-300 mb-3">Histori (5 terakhir)</h3>
     <div id="historiList" class="space-y-2 overflow-y-auto scroll-y flex-1"></div>
     <button onclick="closeModal('modalHistori')"
       class="w-full mt-3 py-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold rounded-xl text-sm active:scale-[0.98] transition">Tutup</button>
@@ -460,8 +435,7 @@
     </div>
     <pre id="fsContent" class="bg-emerald-50 text-slate-800 text-[14px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words overflow-y-auto scroll-y font-sans flex-1"></pre>
     <div class="flex gap-2 mt-2">
-      <button onclick="copyFS()" class="flex-1 py-3 bg-slate-700 text-white font-bold rounded-lg text-sm active:scale-[0.98] transition">📋 Salin</button>
-      <button onclick="kirimFS()" class="flex-1 py-3 bg-emerald-500 text-white font-bold rounded-lg text-sm active:scale-[0.98] transition">📤 Kirim WA</button>
+      <button onclick="copyFS()" class="flex-1 py-3 bg-slate-700 text-white font-bold rounded-lg text-sm active:scale-[0.98] transition">Salin</button>
     </div>
   </div>
 </div>
@@ -481,13 +455,13 @@
 </div>
 
 <!-- UNDO TOAST -->
-<div id="undoToast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-3.5 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all z-[60] flex items-center gap-3 max-w-[calc(100%-24px)]">
+<div id="undoToast" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-3.5 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all z-[60] flex items-center gap-3 max-w-[calc(100%-24px)]">
   <span id="undoMsg" class="truncate">—</span>
   <button onclick="doUndo()" class="text-emerald-300 font-bold whitespace-nowrap px-1">UNDO</button>
 </div>
 
 <!-- TOAST -->
-<div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[60] shadow-lg"></div>
+<div id="toast" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[60] shadow-lg"></div>
 
 <script>
 /* ============================================================
@@ -501,6 +475,8 @@ const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus
 const SUBTITLE = { th: "Telaga Hikmah", sj: "Selapan Jaya" };
 
 let searchQuery = "";
+let mandorNamaTimer = null;   // FIX #5: debounce re-render saat nama mandor diubah
+let toastTimeout;
 
 function getOffsetISO(daysOffset = 0){
   const dt = new Date();
@@ -582,7 +558,6 @@ function updateSopirAutocomplete(){
 /* ============================================================
    TOAST & UNDO
    ============================================================ */
-let toastTimeout;
 function toast(msg){
   const el = document.getElementById("toast");
   if(!el) return;
@@ -600,8 +575,8 @@ function doUndo(){
   const fn = undoStack.restore;
   undoStack = null;
   hideUndo();
-  try { fn(); toast("↶ Dibatalkan"); }
-  catch(e){ console.error("Undo gagal:", e); toast("⚠️ Gagal undo"); }
+  try { fn(); toast("Dibatalkan"); }
+  catch(e){ console.error("Undo gagal:", e); toast("Gagal undo"); }
 }
 function showUndo(msg){
   const t = document.getElementById("undoToast");
@@ -614,8 +589,9 @@ function hideUndo(){ document.getElementById("undoToast").classList.add("opacity
 
 /* ============================================================
    PRESERVE FOCUS
+   FIX #2: handle selectionStart null untuk input number
    ============================================================ */
-function preserveFocus(callback){
+function preserveFocus(callback, focusAfter){
   const active = document.activeElement;
   let marker = null;
   if(active && active.tagName === "INPUT" && active.dataset.mode){
@@ -626,11 +602,13 @@ function preserveFocus(callback){
     };
   }
   callback();
-  if(marker && marker.mode){
-    const el = document.querySelector(`[data-mode="${marker.mode}"][data-mi="${marker.mi}"][data-wi="${marker.wi}"][data-ai="${marker.ai}"]`);
+  const target = focusAfter || marker;
+  if(target && target.mode){
+    const el = document.querySelector(`[data-mode="${target.mode}"][data-mi="${target.mi}"][data-wi="${target.wi}"][data-ai="${target.ai}"]`);
     if(el){
       el.focus();
-      if(marker.selStart !== undefined && el.setSelectionRange){
+      // FIX #2: hanya setSelectionRange jika selStart/selEnd berupa number valid
+      if(marker && Number.isInteger(marker.selStart) && Number.isInteger(marker.selEnd) && el.setSelectionRange){
         try { el.setSelectionRange(marker.selStart, marker.selEnd); } catch(_){}
       }
     }
@@ -640,25 +618,28 @@ function preserveFocus(callback){
 /* ============================================================
    TANGGAL, HARI & PENCARIAN
    ============================================================ */
-function tanggalKeHari(iso){
-  if(!iso) return "";
+function parseISODate(iso){
+  if(!iso) return null;
   const parts = iso.split("-");
-  if(parts.length !== 3) return "";
+  if(parts.length !== 3) return null;
   const [y,m,d] = parts.map(Number);
-  if(!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return "";
+  if(!y || !m || !d) return null;
   const dt = new Date(y, m-1, d);
-  if(isNaN(dt.getTime())) return "";
+  if(isNaN(dt.getTime())) return null;
+  if(dt.getFullYear() !== y || dt.getMonth() !== m-1 || dt.getDate() !== d) return null;
+  return dt;
+}
+
+function tanggalKeHari(iso){
+  const dt = parseISODate(iso);
+  if(!dt) return "";
   return HARI[dt.getDay()] || "";
 }
+
 function formatTanggalIndo(iso){
-  if(!iso) return "";
-  const parts = iso.split("-");
-  if(parts.length !== 3) return "";
-  const [y,m,d] = parts.map(Number);
-  if(!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return "";
-  const dt = new Date(y, m-1, d);
-  if(isNaN(dt.getTime())) return "";
-  return `${HARI[dt.getDay()]}, ${d} ${BULAN[m-1]} ${y}`;
+  const dt = parseISODate(iso);
+  if(!dt) return "";
+  return `${HARI[dt.getDay()]}, ${dt.getDate()} ${BULAN[dt.getMonth()]} ${dt.getFullYear()}`;
 }
 
 function updateHariBox(){
@@ -670,13 +651,14 @@ function setTanggalOffset(days){
   const iso = getOffsetISO(days);
   document.getElementById("tanggal").value = iso;
   onTanggalChange();
-  toast(days === 0 ? "📅 Tanggal diatur ke Hari Ini" : "📅 Tanggal diatur ke Besok");
+  toast(days === 0 ? "Tanggal diatur ke Hari Ini" : "Tanggal diatur ke Besok");
 }
 
 function onTanggalChange(){
-  state.tanggal = document.getElementById("tanggal").value;
-  state.th.tanggal = state.tanggal;
-  state.sj.tanggal = state.tanggal;
+  const tgl = document.getElementById("tanggal").value;
+  state.tanggal = tgl;
+  state.th.tanggal = tgl;
+  state.sj.tanggal = tgl;
   updateHariBox();
   save(); 
   generate();
@@ -697,13 +679,17 @@ function clearSearch(){
 }
 
 /* ============================================================
-   MODE SWITCH (mobile tabs & sticky bar sync)
+   MODE SWITCH
+   FIX #6: scrollTo hanya di mobile (sticky bar hanya ada di mobile)
    ============================================================ */
 function switchMode(mode){
   state.activeMode = mode;
   save();
   applyModeUI();
   updateStats();
+  if(window.matchMedia("(max-width: 1023px)").matches){
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 function applyModeUI(){
@@ -712,18 +698,6 @@ function applyModeUI(){
   });
   document.getElementById("panelTH").classList.toggle("active", state.activeMode === "th");
   document.getElementById("panelSJ").classList.toggle("active", state.activeMode === "sj");
-
-  const isSJ = state.activeMode === "sj";
-  const lblCopy = document.getElementById("mobileBarLabelCopy");
-  const lblWa = document.getElementById("mobileBarLabelWA");
-  const waBtn = document.getElementById("mobileBarWaBtn");
-  if(lblCopy) lblCopy.textContent = isSJ ? "SJ" : "TH";
-  if(lblWa) lblWa.textContent = isSJ ? "SJ" : "TH";
-  if(waBtn){
-    waBtn.className = isSJ
-      ? "flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm"
-      : "flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm";
-  }
 }
 
 /* ============================================================
@@ -754,10 +728,6 @@ function updateStats(){
   const tabSj = document.getElementById("tabCountSJ");
   if(tabTh) tabTh.textContent = th.armadaCount > 0 ? `(${th.armadaCount})` : (th.wkCount > 0 ? `(${th.wkCount} WK)` : "");
   if(tabSj) tabSj.textContent = sj.armadaCount > 0 ? `(${sj.armadaCount})` : (sj.wkCount > 0 ? `(${sj.wkCount} WK)` : "");
-
-  const activeCounts = state.activeMode === "sj" ? sj : th;
-  const summaryEl = document.getElementById("mobileBarSummary");
-  if(summaryEl) summaryEl.textContent = `${activeCounts.armadaCount} armada`;
 }
 
 function renderMode(mode){
@@ -770,12 +740,11 @@ function renderMode(mode){
   if(!data.mandorList.length){
     box.innerHTML = `
       <div class="text-center py-6 px-4">
-        <div class="empty-icon mb-2">👤</div>
         <p class="text-sm text-slate-600 font-semibold mb-1">Belum ada mandor</p>
         <p class="text-xs text-slate-500 mb-3">Klik tombol di bawah untuk mulai</p>
         <button onclick="openTambahMandor('${mode}')"
           class="inline-flex items-center gap-1.5 text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 px-4 py-2 rounded-lg active:scale-95 transition">
-          👤 Tambah Mandor
+          Tambah Mandor
         </button>
       </div>`;
     updateScrollFade(mode);
@@ -802,13 +771,12 @@ function renderMode(mode){
     const head = document.createElement("div");
     head.className = "flex items-center gap-2 mb-2";
     head.innerHTML = `
-      <span class="text-base no-select">👤</span>
       <input value="${esc(m.nama)}" placeholder="Nama mandor"
         oninput="setMandorNama('${mode}', ${mi}, this.value)"
         class="flex-1 min-w-0 font-bold text-violet-800 dark:text-violet-200 bg-transparent border-b border-dashed border-violet-300 dark:border-violet-600 focus:outline-none focus:border-violet-500 text-sm px-1 py-1">
       <span class="text-[10px] bg-violet-600 text-white px-2 py-0.5 rounded-full whitespace-nowrap no-select">${m.wkList.length} WK</span>
       <button onclick="hapusMandor('${mode}', ${mi})" aria-label="Hapus mandor" title="Hapus Mandor"
-        class="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition">✕</button>
+        class="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition text-base font-bold">✕</button>
     `;
     card.appendChild(head);
 
@@ -865,7 +833,7 @@ function buildWKCard(mode, m, w, mi, wi){
       <span class="no-select">Libur</span>
     </label>
     <button onclick="hapusWK('${mode}',${mi},${wi})" aria-label="Hapus WK" title="Hapus WK ${w.wk}"
-      class="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition">✕</button>
+      class="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition text-base font-bold">✕</button>
   `;
   card.appendChild(head);
 
@@ -883,7 +851,7 @@ function buildWKCard(mode, m, w, mi, wi){
           autocomplete="off"
           class="flex-1 min-w-0 p-2 text-sm rounded-md border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 focus:border-emerald-500 transition">
         <button onclick="hapusArmada('${mode}',${mi},${wi},${ai})" aria-label="Hapus sopir" title="Hapus baris"
-          class="w-8 h-8 flex items-center justify-center text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition shrink-0">✕</button>
+          class="w-8 h-8 flex items-center justify-center text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition shrink-0 text-sm font-bold">✕</button>
       `;
       card.appendChild(row);
     });
@@ -898,7 +866,7 @@ function buildWKCard(mode, m, w, mi, wi){
     btnRow.appendChild(addBtn);
 
     const bulkBtn = document.createElement("button");
-    bulkBtn.textContent = "📋 Tempel Daftar";
+    bulkBtn.textContent = "Tempel Daftar";
     bulkBtn.title = "Tempel banyak nama sopir sekaligus dari WA";
     bulkBtn.className = "text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 px-2.5 py-1.5 rounded-md transition active:scale-95";
     bulkBtn.onclick = () => openBulkSopir(mode, mi, wi);
@@ -930,21 +898,22 @@ function handleSopirKeydown(e, mode, mi, wi, ai){
     const wk = state[mode].mandorList[mi]?.wkList[wi];
     if(wk && wk.armada.length > 1){
       e.preventDefault();
-      hapusArmada(mode, mi, wi, ai);
-      const prevIdx = Math.max(0, ai - 1);
-      setTimeout(() => {
-        const prevEl = document.querySelector(`[data-mode="${mode}"][data-mi="${mi}"][data-wi="${wi}"][data-ai="${prevIdx}"]`);
-        if(prevEl) prevEl.focus();
-      }, 30);
+      const targetAi = Math.max(0, ai - 1);
+      hapusArmada(mode, mi, wi, ai, { mi, wi, ai: targetAi, mode });
     }
   }
 }
 
+/* FIX #5: re-render (debounce) saat nama mandor diubah selama pencarian aktif */
 function setMandorNama(mode, mi, val){
   state[mode].mandorList[mi].nama = String(val || "");
   const btn = document.getElementById(`addWkBtn_${mode}_${mi}`);
   if(btn) btn.textContent = "+ WK untuk " + (val.trim() || "mandor");
   save();
+  if(searchQuery){
+    clearTimeout(mandorNamaTimer);
+    mandorNamaTimer = setTimeout(() => renderMode(mode), 300);
+  }
 }
 
 function hapusMandor(mode, mi){
@@ -979,6 +948,7 @@ function toggleLibur(mode, mi, wi, val){
   save(); renderMode(mode); generate();
 }
 
+/* FIX #3: setelah hapus WK, fokus ke tombol tambah WK mandor agar tidak hilang ke body */
 function hapusWK(mode, mi, wi){
   const w = state[mode].mandorList[mi]?.wkList[wi];
   if(!w) return;
@@ -986,11 +956,15 @@ function hapusWK(mode, mi, wi){
   preserveFocus(() => {
     state[mode].mandorList[mi].wkList.splice(wi, 1);
     save(); renderMode(mode); generate();
-  });
+  }, null);
   pushUndo(`WK ${w.wk} dihapus`, () => {
     state[mode].mandorList[mi].wkList = snapshot;
     save(); renderMode(mode); generate();
   });
+  setTimeout(() => {
+    const btn = document.getElementById(`addWkBtn_${mode}_${mi}`);
+    if(btn) btn.focus();
+  }, 50);
 }
 
 function tambahArmada(mode, mi, wi){
@@ -1005,18 +979,20 @@ function tambahArmada(mode, mi, wi){
   }, 40);
 }
 
-function hapusArmada(mode, mi, wi, ai){
+/* FIX #7 & #20: snapshot undo diambil dari array baru (bukan clone setelah splice) + defensive nama */
+function hapusArmada(mode, mi, wi, ai, focusAfter){
   const wk = state[mode].mandorList[mi]?.wkList[wi];
   if(!wk) return;
   const removed = wk.armada[ai];
+  if(!removed) return;
+  const snapshot = clone(wk.armada);   // FIX #7: snapshot SEBELUM splice
   preserveFocus(() => {
     wk.armada.splice(ai, 1);
     save(); renderMode(mode); generate();
-  });
-  if(removed && removed.nama.trim()){
-    const snapshot = clone(wk.armada);
-    snapshot.splice(ai, 0, removed);
-    pushUndo(`Sopir "${removed.nama}" dihapus`, () => {
+  }, focusAfter);
+  const removedName = String(removed.nama || "").trim();  // FIX #20: defensive
+  if(removedName){
+    pushUndo(`Sopir "${removedName}" dihapus`, () => {
       wk.armada = snapshot;
       save(); renderMode(mode); generate();
     });
@@ -1033,7 +1009,7 @@ function setArmada(mode, mi, wi, ai, val){
 function clearArmadaMode(mode){
   const label = mode.toUpperCase();
   askConfirm(
-    `🧹 Kosongkan sopir PKS ${label}?`,
+    `Kosongkan sopir PKS ${label}?`,
     `Semua nama sopir di PKS ${label} akan dikosongkan (Mandor & nomor WK tetap tersimpan) untuk persiapan input hari berikutnya.`,
     () => {
       const snapshot = clone(state[mode]);
@@ -1044,7 +1020,7 @@ function clearArmadaMode(mode){
         });
       });
       save(); renderMode(mode); generate();
-      toast(`🧹 Daftar sopir ${label} dikosongkan`);
+      toast(`Daftar sopir ${label} dikosongkan`);
       pushUndo(`Kosongkan sopir ${label}`, () => {
         state[mode] = snapshot;
         save(); renderMode(mode); generate();
@@ -1062,7 +1038,7 @@ function openBulkSopir(mode, mi, wi){
   const wk = state[mode].mandorList[mi]?.wkList[wi];
   if(!wk) return;
   bulkTarget = { mode, mi, wi };
-  document.getElementById("modalBulkTitle").textContent = `📋 Tempel Daftar Sopir — WK ${wk.wk}`;
+  document.getElementById("modalBulkTitle").textContent = `Tempel Daftar Sopir — WK ${wk.wk}`;
   document.getElementById("bulkTextarea").value = "";
   document.getElementById("modalBulk").classList.remove("hidden");
   setTimeout(() => document.getElementById("bulkTextarea").focus(), 150);
@@ -1080,18 +1056,34 @@ function confirmBulkSopir(){
     .filter(Boolean);
 
   if(!lines.length){
-    toast("⚠️ Tidak ada nama yang valid");
+    toast("Tidak ada nama yang valid");
     return;
   }
 
   wk.armada = wk.armada.filter(a => String(a?.nama || "").trim());
-  lines.forEach(nama => wk.armada.push(A(nama)));
+
+  const existing = new Set(wk.armada.map(a => a.nama.trim().toLowerCase()));
+  let added = 0, skipped = 0;
+  lines.forEach(nama => {
+    const key = nama.toLowerCase();
+    if(existing.has(key)){ skipped++; return; }
+    wk.armada.push(A(nama));
+    existing.add(key);
+    added++;
+  });
 
   save();
   renderMode(mode);
   generate();
   closeModal("modalBulk");
-  toast(`✅ ${lines.length} sopir ditambahkan ke WK ${wk.wk}`);
+
+  if(added === 0){
+    toast(`Semua ${skipped} nama sudah ada (duplikat)`);
+  } else if(skipped > 0){
+    toast(`${added} sopir ditambahkan, ${skipped} duplikat dilewati`);
+  } else {
+    toast(`${added} sopir ditambahkan ke WK ${wk.wk}`);
+  }
 }
 
 /* ============================================================
@@ -1101,10 +1093,10 @@ let wkTargetMode = "th";
 function openTambahWK(mode, mandorIdx){
   wkTargetMode = mode || "th";
   const data = state[wkTargetMode];
-  if(data.mandorList.length === 0){ toast("⚠️ Tambah mandor dulu"); return; }
+  if(data.mandorList.length === 0){ toast("Tambah mandor dulu"); return; }
   const target = (mandorIdx !== undefined && data.mandorList[mandorIdx]) ? mandorIdx : 0;
 
-  document.getElementById("modalWKTitle").textContent = "➕ Tambah WK " + (wkTargetMode === "th" ? "TH" : "SJ");
+  document.getElementById("modalWKTitle").textContent = "Tambah WK " + (wkTargetMode === "th" ? "TH" : "SJ");
 
   const sel = document.getElementById("mMandor");
   sel.innerHTML = data.mandorList.map((m, i) =>
@@ -1139,15 +1131,15 @@ function confirmTambahWK(){
   const wkRaw = document.getElementById("mWkNum").value.trim();
 
   if(!Number.isFinite(mi) || mi < 0 || mi >= data.mandorList.length){
-    toast("⚠️ Mandor tidak valid"); return;
+    toast("Mandor tidak valid"); return;
   }
-  if(!wkRaw){ toast("⚠️ Nomor WK kosong"); return; }
-  if(!/^\d+$/.test(wkRaw)){ toast("⚠️ WK harus angka"); return; }
+  if(!wkRaw){ toast("Nomor WK kosong"); return; }
+  if(!/^\d+$/.test(wkRaw)){ toast("WK harus angka"); return; }
 
   const wk = String(parseInt(wkRaw, 10));
   const duplicateMandor = data.mandorList.find(m => m.wkList.some(w => w.wk === wk));
   if(duplicateMandor){
-    toast(`⚠️ WK ${wk} sudah ada di ${duplicateMandor.nama || "mandor lain"}`);
+    toast(`WK ${wk} sudah ada di ${duplicateMandor.nama || "mandor lain"}`);
     return;
   }
 
@@ -1155,7 +1147,7 @@ function confirmTambahWK(){
   data.mandorList[mi].wkList.sort((a,b)=>(parseInt(a.wk,10)||0)-(parseInt(b.wk,10)||0));
   save(); renderMode(wkTargetMode); generate();
   closeModal("modalWK");
-  toast("✅ WK " + wk + " ditambah");
+  toast("WK " + wk + " ditambah");
 }
 
 /* ============================================================
@@ -1164,22 +1156,22 @@ function confirmTambahWK(){
 let mandorTargetMode = "th";
 function openTambahMandor(mode){
   mandorTargetMode = mode || "th";
-  document.getElementById("modalMandorTitle").textContent = "👤 Mandor Baru — " + (mandorTargetMode === "th" ? "TH" : "SJ");
+  document.getElementById("modalMandorTitle").textContent = "Mandor Baru — " + (mandorTargetMode === "th" ? "TH" : "SJ");
   document.getElementById("mMandorNama").value = "";
   document.getElementById("modalMandor").classList.remove("hidden");
   setTimeout(() => document.getElementById("mMandorNama").focus(), 150);
 }
 function confirmTambahMandor(){
   const nama = document.getElementById("mMandorNama").value.trim();
-  if(!nama){ toast("⚠️ Nama kosong"); return; }
+  if(!nama){ toast("Nama kosong"); return; }
   const data = state[mandorTargetMode];
   if(data.mandorList.some(m => m.nama.toLowerCase() === nama.toLowerCase())){
-    toast("⚠️ Mandor sudah ada"); return;
+    toast("Mandor sudah ada"); return;
   }
   data.mandorList.push(M(nama, []));
   save(); renderMode(mandorTargetMode); generate();
   closeModal("modalMandor");
-  toast("✅ Mandor " + nama + " ditambah");
+  toast("Mandor " + nama + " ditambah");
 }
 
 /* ============================================================
@@ -1230,9 +1222,10 @@ function generate(){
 }
 
 /* ============================================================
-   SCROLL MODERN
+   SCROLL MODERN (FIX #13: fade hanya relevan di desktop)
    ============================================================ */
 function updateScrollFade(mode){
+  if(!window.matchMedia("(min-width: 1024px)").matches) return;
   const id = "mandorContainer" + (mode === "th" ? "TH" : "SJ");
   const container = document.getElementById(id);
   if(!container) return;
@@ -1269,36 +1262,21 @@ function confirmAction(){
   const cb = confirmCallback;
   confirmCallback = null;
   closeModal("modalConfirm");
-  if(cb){ try { cb(); } catch(e){ console.error(e); toast("⚠️ Terjadi kesalahan"); } }
+  if(cb){ try { cb(); } catch(e){ console.error(e); toast("Terjadi kesalahan"); } }
 }
 
 /* ============================================================
-   KIRIM & COPY
+   COPY
    ============================================================ */
-function kirimWATab(mode){
-  const pesan = buildPesan(mode);
-  const lineCount = pesan.split("\n").length;
-  if(lineCount > 20){
-    askConfirm("📤 Kirim WA?", `Pesan ${lineCount} baris. Yakin kirim?`, () => doKirim(mode));
-    return;
-  }
-  doKirim(mode);
-}
-function doKirim(mode){
-  try {
-    window.open("https://wa.me/?text=" + encodeURIComponent(buildPesan(mode)), "_blank");
-    toast("📤 Membuka WhatsApp");
-  } catch(e){ console.error(e); toast("⚠️ Gagal membuka WhatsApp"); }
-}
 async function copyPesan(mode){
   const txt = buildPesan(mode);
-  try { await navigator.clipboard.writeText(txt); toast("📋 Pesan " + mode.toUpperCase() + " disalin"); }
+  try { await navigator.clipboard.writeText(txt); toast("Pesan " + mode.toUpperCase() + " disalin"); }
   catch(e){
     const ta = document.createElement("textarea");
     ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); toast("📋 Pesan " + mode.toUpperCase() + " disalin"); }
-    catch(err){ toast("⚠️ Gagal salin"); }
+    try { document.execCommand("copy"); toast("Pesan " + mode.toUpperCase() + " disalin"); }
+    catch(err){ toast("Gagal salin"); }
     document.body.removeChild(ta);
   }
 }
@@ -1317,10 +1295,16 @@ function openFullscreen(mode){
 }
 async function copyFS(){
   const txt = document.getElementById("fsContent").textContent;
-  try { await navigator.clipboard.writeText(txt); toast("📋 Disalin"); }
-  catch(e){ toast("⚠️ Gagal salin"); }
+  try { await navigator.clipboard.writeText(txt); toast("Disalin"); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("Disalin"); }
+    catch(err){ toast("Gagal salin"); }
+    document.body.removeChild(ta);
+  }
 }
-function kirimFS(){ closeModal("modalFS"); doKirim(fsMode); }
 
 /* ============================================================
    DARK MODE
@@ -1328,7 +1312,7 @@ function kirimFS(){ closeModal("modalFS"); doKirim(fsMode); }
 function toggleDark(){ state.dark = !state.dark; applyDark(); save(); }
 function applyDark(){
   document.documentElement.classList.toggle("dark", state.dark);
-  document.getElementById("darkBtn").textContent = state.dark ? "☀️" : "🌙";
+  document.getElementById("darkBtn").textContent = state.dark ? "Terang" : "Gelap";
 }
 
 /* ============================================================
@@ -1346,7 +1330,8 @@ document.addEventListener("keydown", e => {
    ============================================================ */
 let saveIndTimer;
 function save(){
-  const tgl = document.getElementById("tanggal").value;
+  const tglEl = document.getElementById("tanggal");
+  const tgl = tglEl ? tglEl.value : (state.tanggal || getOffsetISO(0));
   state.tanggal = tgl;
   state.th.tanggal = tgl;
   state.sj.tanggal = tgl;
@@ -1354,15 +1339,15 @@ function save(){
     localStorage.setItem(KEY, JSON.stringify(state));
     const ind = document.getElementById("saveIndicator");
     if(ind){
-      ind.textContent = "⏳ Menyimpan...";
+      ind.textContent = "Menyimpan...";
       clearTimeout(saveIndTimer);
       saveIndTimer = setTimeout(() => {
         const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-        ind.textContent = `✓ Tersimpan (${now})`;
+        ind.textContent = `Tersimpan (${now})`;
       }, 350);
     }
   }
-  catch(e){ console.error("Save gagal:", e); toast("⚠️ Penyimpanan penuh! Backup manual!"); }
+  catch(e){ console.error("Save gagal:", e); toast("Penyimpanan penuh! Backup manual!"); }
 }
 
 function pushHistori(snapshot){
@@ -1400,6 +1385,7 @@ function openHistori(){
   document.getElementById("modalHistori").classList.remove("hidden");
 }
 
+/* FIX #10: restore activeMode dari snapshot + applyModeUI */
 function restoreHistori(idx){
   let hist = [];
   try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch(e){}
@@ -1407,7 +1393,7 @@ function restoreHistori(idx){
   if(!hist[idx]) return;
 
   const data = clone(hist[idx].data || {});
-  if(!isValidBackup(data)){ toast("⚠️ Snapshot tidak valid"); return; }
+  if(!isValidBackup(data)){ toast("Snapshot tidak valid"); return; }
   migrate(data);
 
   askConfirm("Muat snapshot?",
@@ -1418,15 +1404,19 @@ function restoreHistori(idx){
       state.sj = data.sj;
       if(data.tanggal) state.tanggal = data.tanggal;
       else if(data.th.tanggal) state.tanggal = data.th.tanggal;
+      state.th.tanggal = state.tanggal;
+      state.sj.tanggal = state.tanggal;
+      if(data.activeMode === "th" || data.activeMode === "sj") state.activeMode = data.activeMode;
       
       document.getElementById("tanggal").value = state.tanggal || "";
       updateHariBox();
       renderMode("th"); renderMode("sj"); generate(); save();
+      applyModeUI();
       closeModal("modalHistori");
-      toast("✅ Snapshot dimuat");
+      toast("Snapshot dimuat");
       pushUndo("Snapshot dimuat", () => {
         state = snapshot;
-        applyDark();
+        applyDark(); applyModeUI();
         document.getElementById("tanggal").value = state.tanggal || "";
         updateHariBox();
         renderMode("th"); renderMode("sj"); generate(); save();
@@ -1438,7 +1428,7 @@ function restoreHistori(idx){
    RESET
    ============================================================ */
 function resetForm(){
-  askConfirm("↺ Reset semua data?",
+  askConfirm("Reset semua data?",
     "Semua data TH & SJ akan dikembalikan ke data awal. Bisa di-undo 5 detik.",
     () => {
       pushHistori(clone(state));
@@ -1448,10 +1438,10 @@ function resetForm(){
       document.getElementById("tanggal").value = state.tanggal;
       updateHariBox();
       renderMode("th"); renderMode("sj"); generate(); save();
-      toast("↺ Direset");
+      toast("Direset");
       pushUndo("Reset data", () => {
         state = snapshot;
-        applyDark();
+        applyDark(); applyModeUI();
         document.getElementById("tanggal").value = state.tanggal || "";
         updateHariBox();
         renderMode("th"); renderMode("sj"); generate(); save();
@@ -1475,7 +1465,7 @@ function exportData(){
   a.href = url; a.download = `backup_pks_${stamp}.json`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast("💾 Backup diunduh");
+  toast("Backup diunduh");
 }
 
 function isValidBackup(s){
@@ -1495,7 +1485,7 @@ function importData(event){
     try {
       const parsed = JSON.parse(e.target.result);
       const newState = parsed.state || parsed;
-      if(!isValidBackup(newState)){ toast("⚠️ File tidak valid"); return; }
+      if(!isValidBackup(newState)){ toast("File tidak valid"); return; }
       askConfirm("Import data?", "Data saat ini akan diganti (bisa di-undo).", () => {
         const snapshot = clone(state);
         pushHistori(clone(state));
@@ -1503,14 +1493,16 @@ function importData(event){
         migrate(importState);
         state = importState;
         if(state.dark === undefined) state.dark = false;
-        if(!state.activeMode) state.activeMode = "th";
+        if(!state.activeMode || (state.activeMode !== "th" && state.activeMode !== "sj")) state.activeMode = "th";
         if(!state.tanggal) state.tanggal = state.th?.tanggal || getOffsetISO(0);
+        state.th.tanggal = state.tanggal;
+        state.sj.tanggal = state.tanggal;
         
         document.getElementById("tanggal").value = state.tanggal;
         updateHariBox();
         renderMode("th"); renderMode("sj"); generate(); save();
         applyDark(); applyModeUI();
-        toast("✅ Import berhasil");
+        toast("Import berhasil");
         pushUndo("Import data", () => {
           state = snapshot;
           applyDark(); applyModeUI();
@@ -1519,10 +1511,10 @@ function importData(event){
           renderMode("th"); renderMode("sj"); generate(); save();
         });
       });
-    } catch(err){ console.error(err); toast("⚠️ File bukan JSON valid"); }
+    } catch(err){ console.error(err); toast("File bukan JSON valid"); }
     finally { event.target.value = ""; }
   };
-  reader.onerror = () => { toast("⚠️ Gagal membaca file"); event.target.value = ""; };
+  reader.onerror = () => { toast("Gagal membaca file"); event.target.value = ""; };
   reader.readAsText(file);
 }
 
@@ -1572,6 +1564,8 @@ function load(){
     if(state.dark === undefined) state.dark = false;
     if(!state.activeMode || (state.activeMode !== "th" && state.activeMode !== "sj")) state.activeMode = "th";
     if(!state.tanggal) state.tanggal = state.th?.tanggal || getOffsetISO(0);
+    state.th.tanggal = state.tanggal;
+    state.sj.tanggal = state.tanggal;
     return true;
   } catch(e){
     console.error("Load gagal:", e);
