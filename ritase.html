@@ -8,123 +8,124 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config = { darkMode: 'class' };</script>
 <style>
+  :root {
+    --bg: #ffffff;
+    --bg-2: #f1f5f9;
+    --bg-3: #e2e8f0;
+    --fg: #1e293b;
+    --fg-2: #475569;
+    --border: #e2e8f0;
+    --border-2: #cbd5e1;
+    --th: #047857;
+    --th-soft: #ecfdf5;
+    --sj: #0284c7;
+    --sj-soft: #f0f9ff;
+    --amber-soft: #fffbeb;
+  }
+  .dark {
+    --bg: #1a2332;
+    --bg-2: #0b1220;
+    --bg-3: #2a3648;
+    --fg: #e2e8f0;
+    --fg-2: #cbd5e1;
+    --border: #2a3648;
+    --border-2: #3d4b60;
+    --th: #6ee7b7;
+    --th-soft: #0f2a24;
+    --sj: #7dd3fc;
+    --sj-soft: #0f1f2e;
+    --amber-soft: #2a1f0b;
+  }
+
   :root { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
-  body { -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; }
+  body {
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+    background: var(--bg-2);
+    color: var(--fg);
+    transition: background-color .2s, color .2s;
+  }
   input, select, textarea, button { font-size: 16px; }
   .safe-b { padding-bottom: max(env(safe-area-inset-bottom), 8px); }
   .safe-t { padding-top: env(safe-area-inset-top); }
 
-  /* ========== SCROLL MODERN ========== */
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; border-radius: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: rgba(16, 185, 129, 0.3);
-    border-radius: 10px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-    transition: background 0.2s;
+    background: rgba(16,185,129,.3); border-radius: 10px;
+    border: 2px solid transparent; background-clip: content-box;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(16, 185, 129, 0.6);
-    background-clip: content-box;
-  }
-  .dark ::-webkit-scrollbar-thumb { background: rgba(110, 231, 183, 0.25); background-clip: content-box; }
-  .dark ::-webkit-scrollbar-thumb:hover { background: rgba(110, 231, 183, 0.5); background-clip: content-box; }
-  * { scrollbar-width: thin; scrollbar-color: rgba(16, 185, 129, 0.3) transparent; }
-  .dark * { scrollbar-color: rgba(110, 231, 183, 0.25) transparent; }
+  .dark ::-webkit-scrollbar-thumb { background: rgba(110,231,183,.25); background-clip: content-box; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(16,185,129,.3) transparent; }
 
   .scroll-y { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; overscroll-behavior: contain; }
 
-  /* Fade mask (desktop only) */
+  .card { background: var(--bg); border-color: var(--border); }
+  .muted { color: var(--fg-2); }
+  .divider { border-color: var(--border); }
+
+  .dark input, .dark select, .dark textarea {
+    background: #131c2b !important; color: var(--fg) !important; border-color: var(--border) !important;
+  }
+  .dark pre { background: var(--bg-2) !important; color: var(--fg) !important; }
+
   @media (min-width: 1024px) {
     .scroll-fade { position: relative; }
-    .scroll-fade::before,
-    .scroll-fade::after {
+    .scroll-fade::before, .scroll-fade::after {
       content: ''; position: absolute; left: 0; right: 0; height: 24px;
-      pointer-events: none; z-index: 10; opacity: 0; transition: opacity 0.2s;
+      pointer-events: none; z-index: 10; opacity: 0; transition: opacity .2s;
     }
-    .scroll-fade::before {
-      top: 0; background: linear-gradient(to bottom, rgba(255,255,255,0.95), transparent);
-    }
-    .scroll-fade::after {
-      bottom: 0; background: linear-gradient(to top, rgba(255,255,255,0.95), transparent);
-    }
+    .scroll-fade::before { top: 0; background: linear-gradient(to bottom, var(--bg), transparent); }
+    .scroll-fade::after { bottom: 0; background: linear-gradient(to top, var(--bg), transparent); }
     .scroll-fade.scrolled-top::before { opacity: 1; }
     .scroll-fade.scrolled-bottom::after { opacity: 1; }
-    .dark .scroll-fade::before { background: linear-gradient(to bottom, rgba(26,35,50,0.95), transparent); }
-    .dark .scroll-fade::after { background: linear-gradient(to top, rgba(26,35,50,0.95), transparent); }
   }
 
-  /* Scroll to top */
   .scroll-top-btn {
-    position: fixed; bottom: 96px; right: 16px;
+    position: fixed; bottom: 180px; right: 16px;
     width: 42px; height: 42px; border-radius: 50%;
-    background: white; box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    background: var(--bg); box-shadow: 0 4px 16px rgba(0,0,0,.18);
     display: flex; align-items: center; justify-content: center;
     z-index: 35; opacity: 0; pointer-events: none;
-    transition: all 0.25s; color: #047857; font-size: 18px; font-weight: bold;
+    transition: all .25s; color: var(--th); font-size: 18px; font-weight: bold;
   }
-  .dark .scroll-top-btn { background: #1a2332; color: #6ee7b7; box-shadow: 0 4px 16px rgba(0,0,0,0.45); }
   .scroll-top-btn.show { opacity: 1; pointer-events: auto; }
-  .scroll-top-btn:active { transform: scale(0.92); }
+  .scroll-top-btn:active { transform: scale(.92); }
   @media (min-width: 1024px) { .scroll-top-btn { bottom: 24px; right: 24px; } }
 
-  .wk-card-enter { animation: wkEnter 0.22s ease-out; }
-  @keyframes wkEnter {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Dark mode */
-  .dark body { background: #0b1220; color: #e2e8f0; }
-  .dark .bg-white { background: #1a2332 !important; }
-  .dark .bg-slate-50 { background: #0b1220 !important; }
-  .dark .bg-slate-100 { background: #131c2b !important; }
-  .dark .bg-emerald-50 { background: #0f2a24 !important; }
-  .dark .bg-sky-50 { background: #0f1f2e !important; }
-  .dark .bg-amber-50 { background: #2a1f0b !important; }
-  .dark .text-slate-800, .dark .text-slate-700 { color: #e2e8f0 !important; }
-  .dark .text-slate-600 { color: #cbd5e1 !important; }
-  .dark .text-slate-500 { color: #94a3b8 !important; }
-  .dark .text-slate-400 { color: #64748b !important; }
-  .dark .border-slate-200 { border-color: #2a3648 !important; }
-  .dark .border-slate-300 { border-color: #3d4b60 !important; }
-  .dark .bg-emerald-100 { background: #064e3b !important; }
-  .dark .text-emerald-700 { color: #6ee7b7 !important; }
-  .dark .text-emerald-800 { color: #a7f3d0 !important; }
-  .dark pre { background: #0b1220 !important; color: #e2e8f0 !important; }
-  .dark input, .dark select, .dark textarea { background: #131c2b !important; color: #e2e8f0 !important; border-color: #2a3648 !important; }
-  .dark .bg-slate-200 { background: #2a3648 !important; }
-  .dark .text-violet-700 { color: #c4b5fd !important; }
-  .dark .text-violet-800 { color: #ddd6fe !important; }
-  .dark .border-violet-200 { border-color: #4c1d95 !important; }
-  .dark .bg-violet-50\/40 { background: #1a142e !important; }
+  .wk-card-enter { animation: wkEnter .22s ease-out; }
+  @keyframes wkEnter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
   .sticky-bar {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(255,255,255,0.95);
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
-    border-top: 1px solid rgba(226,232,240,0.8);
+    box-shadow: 0 -4px 16px rgba(0,0,0,.08);
+    border-top: 1px solid var(--border);
     z-index: 30;
   }
-  .dark .sticky-bar {
-    background: rgba(26,35,50,0.95);
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.35);
-    border-top: 1px solid #2a3648;
+  .quick-bar {
+    position: fixed; left: 0; right: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    z-index: 29;
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 1024px) {
+    .sticky-bar, .quick-bar { display: none; }
+    .panel-mode { display: block !important; }
+  }
+  @media (max-width: 1023px) {
+    .panel-mode { display: none; }
+    .panel-mode.active { display: block; }
   }
 
-  .modal-anim { animation: modalIn 0.18s cubic-bezier(0.16,1,0.3,1); }
-  @keyframes modalIn {
-    from { opacity: 0; transform: translateY(8px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .sheet-anim { animation: sheetIn 0.22s cubic-bezier(0.16,1,0.3,1); }
-  @keyframes sheetIn {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
+  .modal-anim { animation: modalIn .18s cubic-bezier(.16,1,.3,1); }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+  .sheet-anim { animation: sheetIn .22s cubic-bezier(.16,1,.3,1); }
+  @keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
 
   input:focus, select:focus, textarea:focus, button:focus-visible {
     outline: 2px solid #10b981; outline-offset: 2px;
@@ -132,546 +133,422 @@
   input::placeholder, textarea::placeholder { color: #94a3b8; opacity: 1; }
   .dark input::placeholder, .dark textarea::placeholder { color: #64748b; }
 
-  .sopir-row { transition: background 0.1s; }
-  .sopir-row:focus-within { background: rgba(16,185,129,0.05); }
-  .dark .sopir-row:focus-within { background: rgba(16,185,129,0.1); }
-
-  .empty-icon { font-size: 36px; opacity: 0.35; }
-  .no-select { user-select: none; -webkit-user-select: none; }
-
-  /* ========== TAB SWITCHER (mobile, di sticky bar) ========== */
   .mode-tab {
-    flex: 1;
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 14px;
-    transition: all 0.2s;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: none;
-    cursor: pointer;
-    background: transparent;
-    color: #64748b;
+    flex: 1; padding: 11px 14px; border-radius: 10px;
+    font-weight: 700; font-size: 14px; transition: all .2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; cursor: pointer; background: transparent; color: #64748b;
   }
-  .mode-tab.active[data-mode="th"] {
-    background: #047857;
-    color: white;
-    box-shadow: 0 2px 8px rgba(4,120,87,0.3);
-  }
-  .mode-tab.active[data-mode="sj"] {
-    background: #0284c7;
-    color: white;
-    box-shadow: 0 2px 8px rgba(2,132,199,0.3);
-  }
-  .mode-tab:not(.active):hover { background: rgba(0,0,0,0.04); }
-  .dark .mode-tab:not(.active):hover { background: rgba(255,255,255,0.04); }
+  .mode-tab.active[data-mode="th"] { background: #047857; color: #fff; box-shadow: 0 2px 8px rgba(4,120,87,.3); }
+  .mode-tab.active[data-mode="sj"] { background: #0284c7; color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,.3); }
 
-  /* ========== KOLOM ========== */
-  .col-th { border-top: 4px solid #047857; }
-  .col-sj { border-top: 4px solid #0284c7; }
-  .col-th .col-title { color: #047857; }
-  .col-sj .col-title { color: #0284c7; }
-  .dark .col-th .col-title { color: #6ee7b7; }
-  .dark .col-sj .col-title { color: #7dd3fc; }
+  .col-th { border-top: 4px solid var(--th); }
+  .col-sj { border-top: 4px solid var(--sj); }
+  .col-th .col-title { color: var(--th); }
+  .col-sj .col-title { color: var(--sj); }
 
-  /* Mobile: sembunyikan kolom tidak aktif */
-  @media (max-width: 1023px) {
-    .panel-mode { display: none; }
-    .panel-mode.active { display: block; }
-  }
-  /* Desktop: tampilkan kedua kolom */
-  @media (min-width: 1024px) {
-    .panel-mode { display: block !important; }
-    .sticky-bar { display: none; }
-  }
+  .tandan-input { width: 60px; min-width: 0; padding: 4px; font-size: 12px; border-radius: 6px; text-align: center; }
+  @media (min-width: 400px) { .tandan-input { width: 68px; } }
+
+  .badge-persen-th { background: #047857; color: #fff; }
+  .dark .badge-persen-th { background: #065f46; }
+  .badge-persen-sj { background: #0284c7; color: #fff; }
+  .dark .badge-persen-sj { background: #075985; }
+
+  .bongkar-chk { width: 18px; height: 18px; accent-color: #059669; cursor: pointer; }
+  .no-select { user-select: none; -webkit-user-select: none; }
+  .sopir-row:focus-within { background: rgba(16,185,129,.05); }
+  .dark .sopir-row:focus-within { background: rgba(16,185,129,.1); }
+
+  .rekap-th { border-left: 4px solid #047857; }
+  .rekap-sj { border-left: 4px solid #0284c7; }
 </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800 transition-colors">
+<body class="min-h-screen">
 
-<!-- AUTOCOMPLETE DATALIST SOPIR -->
 <datalist id="sopirHistoryList"></datalist>
 
-<!-- HEADER -->
-<header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-sm safe-t">
+<header class="sticky top-0 z-40 backdrop-blur-md shadow-sm safe-t" style="background: color-mix(in srgb, var(--bg) 95%, transparent)">
   <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center gap-2">
     <div class="flex-1 min-w-0">
-      <h1 class="text-base sm:text-lg font-bold text-emerald-800 truncate">List Armada PKS</h1>
-      <p id="saveIndicator" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium leading-none mt-0.5">✓ Tersimpan otomatis</p>
+      <h1 class="text-base sm:text-lg font-bold truncate" style="color: var(--th)">List Armada PKS</h1>
+      <p id="saveIndicator" class="text-[10px] font-medium leading-none mt-0.5" style="color: var(--th)">✓ Tersimpan otomatis</p>
     </div>
-    <button onclick="openHistori()" aria-label="Histori backup" title="Histori Backup"
-      class="h-10 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 active:scale-95 transition flex items-center justify-center text-xs font-bold text-slate-600 dark:text-slate-300">Histori</button>
-    <button onclick="toggleDark()" id="darkBtn" aria-label="Toggle dark mode" title="Mode Gelap"
-      class="h-10 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 active:scale-95 transition flex items-center justify-center text-xs font-bold text-slate-600 dark:text-slate-300">Gelap</button>
+    <button onclick="openHistori()" class="h-10 px-3 rounded-lg text-xs font-bold active:scale-95 transition" style="background: var(--bg-3); color: var(--fg-2)">Histori</button>
+    <button onclick="toggleDark()" id="darkBtn" class="h-10 px-3 rounded-lg text-xs font-bold active:scale-95 transition" style="background: var(--bg-3); color: var(--fg-2)">Gelap</button>
   </div>
 </header>
 
-<main class="max-w-7xl mx-auto p-3 pb-28 lg:pb-8">
+<main class="max-w-7xl mx-auto p-3 pb-44 lg:pb-8">
 
-  <!-- Tanggal & Pencarian Cepat -->
-  <div class="bg-white rounded-xl shadow-sm p-3 mb-3 transition-colors">
+  <div class="card rounded-xl shadow-sm p-3 mb-3 border">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-end">
       <div>
         <div class="flex items-center justify-between mb-1">
-          <label for="tanggal" class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Tanggal & Hari (TH & SJ)</label>
+          <label for="tanggal" class="text-[11px] font-semibold uppercase tracking-wide muted">Tanggal & Hari (TH & SJ)</label>
           <div class="flex gap-1">
-            <button type="button" onclick="setTanggalOffset(0)" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Hari Ini</button>
-            <button type="button" onclick="setTanggalOffset(1)" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 transition">Besok</button>
+            <button type="button" onclick="setTanggalOffset(0)" class="text-[10px] font-bold px-2 py-0.5 rounded" style="background: var(--bg-3); color: var(--fg-2)">Hari Ini</button>
+            <button type="button" onclick="setTanggalOffset(1)" class="text-[10px] font-bold px-2 py-0.5 rounded" style="background: var(--th-soft); color: var(--th)">Besok</button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <input id="tanggal" type="date" onchange="onTanggalChange()"
-            class="p-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:border-emerald-500 transition">
-          <div id="hariBox"
-            class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm font-bold text-emerald-800 flex items-center justify-center">—</div>
+            class="p-2.5 rounded-lg border text-sm" style="border-color: var(--border-2)">
+          <div id="hariBox" class="p-2.5 rounded-lg text-sm font-bold flex items-center justify-center"
+            style="background: var(--th-soft); color: var(--th); border: 1px solid var(--border)">—</div>
         </div>
       </div>
-
-      <!-- Filter / Pencarian Cepat -->
       <div>
-        <label for="searchInput" class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide block mb-1">Cari Mandor / No. WK / Sopir</label>
+        <label for="searchInput" class="text-[11px] font-semibold uppercase tracking-wide block mb-1 muted">Cari Mandor / No. WK / Sopir</label>
         <div class="relative flex items-center">
           <input id="searchInput" type="text" placeholder="Ketik nama sopir, mandor, atau angka WK..." oninput="onSearchChange(this.value)"
-            class="w-full pl-3 pr-9 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:border-emerald-500 transition">
-          <button id="clearSearchBtn" onclick="clearSearch()" aria-label="Hapus pencarian"
-            class="hidden absolute right-2 w-7 h-7 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold">✕</button>
+            class="w-full pl-3 pr-9 py-2.5 rounded-lg border text-sm" style="border-color: var(--border-2)">
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 w-7 h-7 rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold">✕</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 2 KOLOM (desktop) / 1 panel aktif (mobile) -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-
-    <!-- ============ KOLOM TH ============ -->
-    <section id="panelTH" class="panel-mode active col-th bg-white rounded-xl shadow-sm p-3 sm:p-4 space-y-3 transition-colors">
+    <section id="panelTH" class="panel-mode active col-th card rounded-xl shadow-sm border p-3 sm:p-4 space-y-3">
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 class="col-title text-lg font-bold">PKS TH</h2>
-          <p class="text-[11px] text-slate-500">Telaga Hikmah</p>
-          <p id="statsTH" class="text-[11px] font-medium text-slate-600 mt-0.5">0 mandor • 0 WK • 0 armada</p>
+          <p class="text-[11px] muted">Telaga Hikmah</p>
+          <p id="statsTH" class="text-[11px] font-medium mt-0.5 muted">0 mandor • 0 WK • 0 armada</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="clearArmadaMode('th')" title="Kosongkan nama sopir saja untuk jadwal baru"
-            class="text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-2.5 py-1.5 rounded-lg transition active:scale-95">
-            Kosongkan Sopir
-          </button>
-          <button onclick="openTambahMandor('th')"
-            class="text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 px-2.5 py-1.5 rounded-lg transition active:scale-95 shadow-sm">
-            + Mandor
-          </button>
+          <button onclick="clearArmadaMode('th')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg active:scale-95" style="background: var(--amber-soft); color: #b45309; border: 1px solid #fcd34d">Kosongkan Sopir</button>
+          <button onclick="openTambahMandor('th')" class="text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 px-2.5 py-1.5 rounded-lg active:scale-95 shadow-sm">+ Mandor</button>
         </div>
       </div>
-
       <div class="scroll-fade">
         <div id="mandorContainerTH" onscroll="updateScrollFade('th')" class="space-y-2.5 lg:max-h-[54vh] lg:overflow-y-auto scroll-y lg:pr-1"></div>
       </div>
-
-      <button onclick="openTambahWK('th')"
-        class="w-full py-3 border-2 border-dashed border-emerald-500 text-emerald-700 font-bold rounded-xl text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/30 active:scale-[0.99] transition">
-        Tambah WK TH
-      </button>
-
-      <!-- Preview TH -->
-      <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+      <button onclick="openTambahWK('th')" class="w-full py-3 border-2 border-dashed font-bold rounded-xl text-sm active:scale-[0.99]" style="border-color: var(--th); color: var(--th)">Tambah WK TH</button>
+      <div class="mt-2 pt-2 border-t divider hidden lg:block">
         <div class="flex items-center justify-between mb-1.5">
-          <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Preview Pesan TH</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wide muted">Preview Pesan TH</h3>
           <div class="flex gap-1.5">
-            <button onclick="copyPesan('th')" title="Salin teks" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">Salin</button>
-            <button onclick="openFullscreen('th')" aria-label="Fullscreen" title="Layar Penuh" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 active:scale-[0.97] text-slate-700 dark:text-slate-200 text-[11px] font-bold rounded-md transition">Layar Penuh</button>
+            <button onclick="copyReport('th','pesan')" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-bold rounded-md active:scale-[0.97]">Salin</button>
+            <button onclick="openFullscreen('th','pesan')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: var(--bg-3); color: var(--fg)">Layar Penuh</button>
           </div>
         </div>
-        <pre id="outTH" class="bg-emerald-50 text-slate-800 text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[35vh] overflow-y-auto scroll-y font-sans">—</pre>
+        <pre id="outTH" class="text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[35vh] overflow-y-auto scroll-y font-sans" style="background: var(--th-soft)">—</pre>
       </div>
     </section>
 
-    <!-- ============ KOLOM SJ ============ -->
-    <section id="panelSJ" class="panel-mode col-sj bg-white rounded-xl shadow-sm p-3 sm:p-4 space-y-3 transition-colors">
+    <section id="panelSJ" class="panel-mode col-sj card rounded-xl shadow-sm border p-3 sm:p-4 space-y-3">
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 class="col-title text-lg font-bold">PKS SJ</h2>
-          <p class="text-[11px] text-slate-500">Selapan Jaya</p>
-          <p id="statsSJ" class="text-[11px] font-medium text-slate-600 mt-0.5">0 mandor • 0 WK • 0 armada</p>
+          <p class="text-[11px] muted">Selapan Jaya</p>
+          <p id="statsSJ" class="text-[11px] font-medium mt-0.5 muted">0 mandor • 0 WK • 0 armada</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="clearArmadaMode('sj')" title="Kosongkan nama sopir saja untuk jadwal baru"
-            class="text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-2.5 py-1.5 rounded-lg transition active:scale-95">
-            Kosongkan Sopir
-          </button>
-          <button onclick="openTambahMandor('sj')"
-            class="text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 px-2.5 py-1.5 rounded-lg transition active:scale-95 shadow-sm">
-            + Mandor
-          </button>
+          <button onclick="clearArmadaMode('sj')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg active:scale-95" style="background: var(--amber-soft); color: #b45309; border: 1px solid #fcd34d">Kosongkan Sopir</button>
+          <button onclick="openTambahMandor('sj')" class="text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 px-2.5 py-1.5 rounded-lg active:scale-95 shadow-sm">+ Mandor</button>
         </div>
       </div>
-
       <div class="scroll-fade">
         <div id="mandorContainerSJ" onscroll="updateScrollFade('sj')" class="space-y-2.5 lg:max-h-[54vh] lg:overflow-y-auto scroll-y lg:pr-1"></div>
       </div>
-
-      <button onclick="openTambahWK('sj')"
-        class="w-full py-3 border-2 border-dashed border-sky-500 text-sky-700 font-bold rounded-xl text-sm hover:bg-sky-50 dark:hover:bg-sky-950/30 active:scale-[0.99] transition">
-        Tambah WK SJ
-      </button>
-
-      <!-- Preview SJ -->
-      <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+      <button onclick="openTambahWK('sj')" class="w-full py-3 border-2 border-dashed font-bold rounded-xl text-sm active:scale-[0.99]" style="border-color: var(--sj); color: var(--sj)">Tambah WK SJ</button>
+      <div class="mt-2 pt-2 border-t divider hidden lg:block">
         <div class="flex items-center justify-between mb-1.5">
-          <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Preview Pesan SJ</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wide muted">Preview Pesan SJ</h3>
           <div class="flex gap-1.5">
-            <button onclick="copyPesan('sj')" title="Salin teks" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 active:scale-[0.97] text-white text-[11px] font-bold rounded-md transition">Salin</button>
-            <button onclick="openFullscreen('sj')" aria-label="Fullscreen" title="Layar Penuh" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 active:scale-[0.97] text-slate-700 dark:text-slate-200 text-[11px] font-bold rounded-md transition">Layar Penuh</button>
+            <button onclick="copyReport('sj','pesan')" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-bold rounded-md active:scale-[0.97]">Salin</button>
+            <button onclick="openFullscreen('sj','pesan')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: var(--bg-3); color: var(--fg)">Layar Penuh</button>
           </div>
         </div>
-        <pre id="outSJ" class="bg-sky-50 text-slate-800 text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[35vh] overflow-y-auto scroll-y font-sans">—</pre>
+        <pre id="outSJ" class="text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[35vh] overflow-y-auto scroll-y font-sans" style="background: var(--sj-soft)">—</pre>
       </div>
     </section>
   </div>
 
-  <!-- Backup bar -->
-  <div class="bg-white rounded-xl shadow-sm p-3 mt-3 grid grid-cols-3 gap-2 transition-colors">
-    <button onclick="exportData()"
-      class="py-2.5 bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-bold rounded-lg text-xs transition">Export JSON</button>
-    <button onclick="document.getElementById('importFile').click()"
-      class="py-2.5 bg-violet-500 hover:bg-violet-600 active:scale-[0.98] text-white font-bold rounded-lg text-xs transition">Import JSON</button>
-    <button onclick="resetForm()" aria-label="Reset"
-      class="py-2.5 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg text-xs transition active:scale-[0.98]">Reset Awal</button>
+  <div class="hidden lg:grid grid-cols-2 gap-3 mt-3">
+    <div class="card rounded-xl shadow-sm border p-3 rekap-th">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-sm font-bold" style="color: var(--th)">Rekap Armada — PKS TH</h3>
+          <p class="text-[11px] muted">Format siap kirim WA</p>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="copyReport('th','armada')" class="px-2.5 py-1.5 text-white text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: #047857">Salin</button>
+          <button onclick="openFullscreen('th','armada')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: var(--bg-3); color: var(--fg)">Layar Penuh</button>
+        </div>
+      </div>
+      <pre id="outArmadaTH" class="text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[55vh] overflow-y-auto scroll-y font-sans" style="background: var(--th-soft)">—</pre>
+    </div>
+    <div class="card rounded-xl shadow-sm border p-3 rekap-sj">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-sm font-bold" style="color: var(--sj)">Rekap Armada — PKS SJ</h3>
+          <p class="text-[11px] muted">Format siap kirim WA</p>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="copyReport('sj','armada')" class="px-2.5 py-1.5 text-white text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: #0284c7">Salin</button>
+          <button onclick="openFullscreen('sj','armada')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: var(--bg-3); color: var(--fg)">Layar Penuh</button>
+        </div>
+      </div>
+      <pre id="outArmadaSJ" class="text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[55vh] overflow-y-auto scroll-y font-sans" style="background: var(--sj-soft)">—</pre>
+    </div>
+  </div>
+
+  <div class="hidden lg:grid grid-cols-2 gap-3 mt-3">
+    <div class="card rounded-xl shadow-sm border p-3 rekap-th">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-sm font-bold" style="color: var(--th)">Rekap Persentase — PKS TH</h3>
+          <p class="text-[11px] muted">Telaga Hikmah</p>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="copyReport('th','persen')" class="px-2.5 py-1.5 text-white text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: #047857">Salin</button>
+          <button onclick="openFullscreen('th','persen')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: var(--bg-3); color: var(--fg)">Layar Penuh</button>
+        </div>
+      </div>
+      <pre id="outRekapTH" class="text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[45vh] overflow-y-auto scroll-y font-sans" style="background: var(--th-soft)">—</pre>
+    </div>
+    <div class="card rounded-xl shadow-sm border p-3 rekap-sj">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-sm font-bold" style="color: var(--sj)">Rekap Persentase — PKS SJ</h3>
+          <p class="text-[11px] muted">Selapan Jaya</p>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="copyReport('sj','persen')" class="px-2.5 py-1.5 text-white text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: #0284c7">Salin</button>
+          <button onclick="openFullscreen('sj','persen')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-md active:scale-[0.97]" style="background: var(--bg-3); color: var(--fg)">Layar Penuh</button>
+        </div>
+      </div>
+      <pre id="outRekapSJ" class="text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words max-h-[45vh] overflow-y-auto scroll-y font-sans" style="background: var(--sj-soft)">—</pre>
+    </div>
+  </div>
+
+  <div class="card rounded-xl shadow-sm border p-3 mt-3 grid grid-cols-3 gap-2">
+    <button onclick="exportData()" class="py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-lg text-xs active:scale-[0.98]">Export JSON</button>
+    <button onclick="document.getElementById('importFile').click()" class="py-2.5 bg-violet-500 hover:bg-violet-600 text-white font-bold rounded-lg text-xs active:scale-[0.98]">Import JSON</button>
+    <button onclick="resetForm()" class="py-2.5 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg text-xs active:scale-[0.98]">Reset Awal</button>
     <input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)">
   </div>
 </main>
 
-<!-- STICKY BOTTOM TAB SWITCHER (MOBILE ONLY) -->
+<div class="quick-bar px-3 py-1.5">
+  <div class="max-w-md mx-auto flex items-center gap-1.5">
+    <button onclick="openSheet('armada')" class="flex-1 py-1.5 rounded-md text-[11px] font-semibold active:scale-95 border" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">🚚 Rekap Armada</button>
+    <button onclick="openSheet('persen')" class="flex-1 py-1.5 rounded-md text-[11px] font-semibold active:scale-95 border" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">% Persentase</button>
+    <button onclick="openSheet('pesan')" class="flex-1 py-1.5 rounded-md text-[11px] font-semibold active:scale-95 border" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">💬 Pesan</button>
+  </div>
+</div>
+
 <div class="sticky-bar px-3 py-2 safe-b">
   <div class="max-w-md mx-auto flex items-center gap-1.5">
     <button class="mode-tab active" data-mode="th" onclick="switchMode('th')">
-      <span>PKS TH</span>
-      <span class="text-[11px] opacity-85 font-semibold" id="tabCountTH"></span>
+      <span>PKS TH</span><span class="text-[11px] opacity-85 font-semibold" id="tabCountTH"></span>
     </button>
     <button class="mode-tab" data-mode="sj" onclick="switchMode('sj')">
-      <span>PKS SJ</span>
-      <span class="text-[11px] opacity-85 font-semibold" id="tabCountSJ"></span>
+      <span>PKS SJ</span><span class="text-[11px] opacity-85 font-semibold" id="tabCountSJ"></span>
     </button>
   </div>
 </div>
 
-<!-- SCROLL TO TOP -->
 <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()" aria-label="Scroll to top">↑</button>
 
-<!-- MODAL TAMBAH WK -->
-<div id="modalWK" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalWK')closeModal('modalWK')">
-  <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-sm shadow-2xl sheet-anim sm:modal-anim safe-b" onclick="event.stopPropagation()">
-    <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-300 mb-3" id="modalWKTitle">Tambah WK</h3>
-    <label for="mMandor" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Mandor</label>
-    <select id="mMandor" class="w-full mt-1 p-3 rounded-lg border border-slate-300 dark:border-slate-600 font-semibold mb-3"></select>
-    <label for="mWkNum" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Nomor WK</label>
-    <input id="mWkNum" type="number" min="1" inputmode="numeric" onkeydown="if(event.key==='Enter')confirmTambahWK()"
-      class="w-full mt-1 p-3 rounded-lg border border-slate-300 dark:border-slate-600 font-bold text-lg text-center mb-2">
-    <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-1.5">Pilih cepat:</p>
-    <div id="quickWK" class="grid grid-cols-8 gap-1 max-h-24 overflow-y-auto scroll-y"></div>
-    <div class="flex gap-2 mt-4">
-      <button onclick="closeModal('modalWK')"
-        class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold rounded-xl text-sm active:scale-[0.98] transition">Batal</button>
-      <button onclick="confirmTambahWK()"
-        class="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-sm active:scale-[0.98] transition">Tambah</button>
+<div id="modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90vh] flex flex-col shadow-2xl sheet-anim sm:modal-anim safe-b" style="background: var(--bg)" onclick="event.stopPropagation()">
+    <div class="w-10 h-1 rounded-full mx-auto mt-3 sm:hidden no-select" style="background: var(--border-2)"></div>
+    <div class="px-4 py-3 flex items-center justify-between border-b divider">
+      <h3 id="modalTitle" class="text-base font-bold" style="color: var(--fg)">Modal</h3>
+      <button onclick="closeModal()" class="w-9 h-9 rounded-lg text-xl font-bold" style="color: var(--fg-2)">✕</button>
     </div>
+    <div id="modalBody" class="p-4 overflow-y-auto flex-1 scroll-y"></div>
+    <div id="modalActions" class="p-3 border-t divider flex gap-2"></div>
   </div>
 </div>
 
-<!-- MODAL MANDOR -->
-<div id="modalMandor" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalMandor')closeModal('modalMandor')">
-  <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-sm shadow-2xl sheet-anim sm:modal-anim safe-b" onclick="event.stopPropagation()">
-    <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-violet-800 dark:text-violet-300 mb-3" id="modalMandorTitle">Mandor Baru</h3>
-    <label for="mMandorNama" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Nama Mandor</label>
-    <input id="mMandorNama" type="text" placeholder="cth: Rangga" autocomplete="off" onkeydown="if(event.key==='Enter')confirmTambahMandor()"
-      class="w-full mt-1 p-3 rounded-lg border border-slate-300 dark:border-slate-600 focus:border-violet-500 mb-4">
-    <div class="flex gap-2">
-      <button onclick="closeModal('modalMandor')"
-        class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold rounded-xl text-sm active:scale-[0.98] transition">Batal</button>
-      <button onclick="confirmTambahMandor()"
-        class="flex-1 py-3 bg-violet-500 hover:bg-violet-600 text-white font-bold rounded-xl text-sm active:scale-[0.98] transition">Simpan</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL TEMPEL MASSAL SOPIR (PASTE BULK) -->
-<div id="modalBulk" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalBulk')closeModal('modalBulk')">
-  <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-md shadow-2xl sheet-anim sm:modal-anim safe-b" onclick="event.stopPropagation()">
-    <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-emerald-800 dark:text-emerald-300 mb-1" id="modalBulkTitle">Tempel Daftar Sopir</h3>
-    <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Tempel daftar nama sopir dari WA (satu nama per baris). Nomor urut di depan nama akan dibersihkan otomatis. Nama duplikat akan dilewati.</p>
-    <textarea id="bulkTextarea" rows="6" placeholder="1. Budi&#10;2. Andi&#10;3. Slamet"
-      class="w-full p-3 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:border-emerald-500 mb-3"></textarea>
-    <div class="flex gap-2">
-      <button onclick="closeModal('modalBulk')"
-        class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold rounded-xl text-sm active:scale-[0.98] transition">Batal</button>
-      <button onclick="confirmBulkSopir()"
-        class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm active:scale-[0.98] transition">Masukkan Semua</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL HISTORI -->
-<div id="modalHistori" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modalHistori')closeModal('modalHistori')">
-  <div class="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl p-4 w-full sm:max-w-md shadow-2xl sheet-anim sm:modal-anim safe-b max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
-    <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-3 sm:hidden no-select"></div>
-    <h3 class="text-base font-bold text-sky-800 dark:text-sky-300 mb-3">Histori (5 terakhir)</h3>
-    <div id="historiList" class="space-y-2 overflow-y-auto scroll-y flex-1"></div>
-    <button onclick="closeModal('modalHistori')"
-      class="w-full mt-3 py-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold rounded-xl text-sm active:scale-[0.98] transition">Tutup</button>
-  </div>
-</div>
-
-<!-- MODAL FULLSCREEN -->
-<div id="modalFS" class="hidden fixed inset-0 bg-black/80 z-50 flex flex-col p-2 safe-t safe-b">
-  <div class="bg-white dark:bg-slate-800 rounded-xl p-3 flex-1 flex flex-col min-h-0">
-    <div class="flex justify-between items-center mb-2">
-      <h3 class="font-bold text-emerald-800 dark:text-emerald-300" id="fsTitle">Preview</h3>
-      <button onclick="closeModal('modalFS')" aria-label="Tutup" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 text-2xl w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">✕</button>
-    </div>
-    <pre id="fsContent" class="bg-emerald-50 text-slate-800 text-[14px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words overflow-y-auto scroll-y font-sans flex-1"></pre>
-    <div class="flex gap-2 mt-2">
-      <button onclick="copyFS()" class="flex-1 py-3 bg-slate-700 text-white font-bold rounded-lg text-sm active:scale-[0.98] transition">Salin</button>
-    </div>
-  </div>
-</div>
-
-<!-- KONFIRMASI -->
-<div id="modalConfirm" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-  <div class="bg-white dark:bg-slate-800 rounded-xl p-4 w-full max-w-sm shadow-2xl modal-anim">
-    <h3 id="confirmTitle" class="text-base font-bold text-emerald-800 dark:text-emerald-300 mb-2">Konfirmasi</h3>
-    <p id="confirmInfo" class="text-sm text-slate-600 dark:text-slate-400 mb-4"></p>
-    <div class="flex gap-2">
-      <button onclick="closeModal('modalConfirm')"
-        class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200 text-slate-700 font-bold rounded-lg text-sm active:scale-[0.98] transition">Batal</button>
-      <button onclick="confirmAction()" id="confirmOk"
-        class="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg text-sm active:scale-[0.98] transition">Ya</button>
-    </div>
-  </div>
-</div>
-
-<!-- UNDO TOAST -->
-<div id="undoToast" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-3.5 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all z-[60] flex items-center gap-3 max-w-[calc(100%-24px)]">
-  <span id="undoMsg" class="truncate">—</span>
-  <button onclick="doUndo()" class="text-emerald-300 font-bold whitespace-nowrap px-1">UNDO</button>
-</div>
-
-<!-- TOAST -->
-<div id="toast" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[60] shadow-lg"></div>
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 text-sm px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[60] shadow-lg" style="bottom: 160px; background: #1e293b; color: #fff"></div>
 
 <script>
 /* ============================================================
-   KONSTANTA & HELPER TANGGAL
+   KONSTANTA
    ============================================================ */
-const KEY = "pks_v15";
-const HIST_KEY = "pks_hist_v15";
+const KEY = "pks_v16";   // naikkan versi agar tidak memuat data korup v15
+const HIST_KEY = "pks_hist_v16";
 const SOPIR_HIST_KEY = "pks_sopir_names_v1";
 const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const SUBTITLE = { th: "Telaga Hikmah", sj: "Selapan Jaya" };
+const PKS_LABEL = { th: "PKS TH — Telaga Hikmah", sj: "PKS SJ — Selapan Jaya" };
+const REPORT_KIND = { pesan: "Pesan", armada: "Rekap Armada", persen: "Rekap Persentase" };
 
 let searchQuery = "";
-let mandorNamaTimer = null;   // FIX #5: debounce re-render saat nama mandor diubah
+let mandorNamaTimer = null;
+let genTimer = null;
 let toastTimeout;
 
+/* ============================================================
+   UTIL
+   ============================================================ */
 function getOffsetISO(daysOffset = 0){
-  const dt = new Date();
-  dt.setDate(dt.getDate() + daysOffset);
+  const dt = new Date(); dt.setDate(dt.getDate() + daysOffset);
   const y = dt.getFullYear();
   const m = String(dt.getMonth() + 1).padStart(2, "0");
   const d = String(dt.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
+function fmtNum(n){
+  if(n === null || n === undefined || n === "") return "0";
+  const num = typeof n === "number" ? n : parseFloat(String(n).replace(",", "."));
+  if(!Number.isFinite(num)) return "0";
+  return num.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+}
+function fmtPersen(n){
+  if(!Number.isFinite(n)) return "0,00";
+  return n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function parseNum(v){
+  if(v === null || v === undefined || v === "") return 0;
+  const n = parseFloat(String(v).replace(",", "."));
+  return Number.isFinite(n) ? n : 0;
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function esc(s){ return String(s||"").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
 
 /* ============================================================
-   DATA BUILDERS
+   DOM HELPER (PATCH)
    ============================================================ */
-function A(nama){ return { nama: String(nama || "") }; }
+function el(tag, props = {}, ...kids){
+  const n = document.createElement(tag);
+
+  Object.keys(props).forEach(key => {
+    const val = props[key];
+    if(val === undefined || val === null) return;
+
+    if(key === "dataset"){
+      if(typeof val === "object") Object.keys(val).forEach(k => { n.dataset[k] = val[k]; });
+    } else if(key === "style"){
+      if(typeof val === "string") n.setAttribute("style", val);
+      else if(typeof val === "object") Object.assign(n.style, val);
+    } else if(key === "className"){
+      n.className = val;
+    } else if(key.startsWith("on") && typeof val === "function"){
+      n.addEventListener(key.slice(2).toLowerCase(), val);
+    } else if(key === "checked" || key === "selected" || key === "disabled" || key === "readOnly"){
+      n[key] = !!val;
+    } else if(key === "value"){
+      n._pendingValue = val;   // set setelah append
+    } else if(key === "list"){
+      n.setAttribute("list", val);
+    } else if(key in n){
+      try { n[key] = val; } catch(_) { n.setAttribute(key, val); }
+    } else {
+      n.setAttribute(key, val);
+    }
+  });
+
+  kids.flat().forEach(k => {
+    if(k === null || k === undefined || k === false) return;
+    n.append(k?.nodeType ? k : document.createTextNode(String(k)));
+  });
+
+  if(n._pendingValue !== undefined){
+    n.value = n._pendingValue;
+    delete n._pendingValue;
+  }
+  return n;
+}
+
+/* ============================================================
+   BUILDERS
+   ============================================================ */
+function A(nama){ return { nama: String(nama || ""), tandanMentah: "", jumlahTandan: "", bongkar: true }; }
 function WK(wk, armada, libur){ return { wk: String(wk || ""), libur: !!libur, armada: Array.isArray(armada) ? armada : [] }; }
 function M(nama, wkList){ return { nama: String(nama || ""), wkList: Array.isArray(wkList) ? wkList : [] }; }
 
-/* ============================================================
-   DATA AWAL
-   ============================================================ */
 function createDefaultData(){
   const today = getOffsetISO(0);
   return {
-    dark: false,
-    activeMode: "th",
-    tanggal: today,
-    th: {
-      tanggal: today,
-      mandorList: [
-        M("Purba", [ WK("19", [], true) ]),
-        M("Rangga", [ WK("28", []), WK("29", []) ]),
-        M("Wisko", [ WK("30", []), WK("31", []), WK("50", []), WK("74", []) ])
-      ]
-    },
-    sj: {
-      tanggal: today,
-      mandorList: [
-        M("Habibi", [ WK("17", []), WK("20", []), WK("53", []) ]),
-        M("Purba", [ WK("33", []), WK("18", []) ]),
-        M("Lando", [ WK("68", []), WK("77", []) ])
-      ]
-    }
+    dark: false, activeMode: "th", tanggal: today,
+    th: { tanggal: today, mandorList: [
+      M("Purba", [ WK("19", [], true) ]),
+      M("Rangga", [ WK("28", []), WK("29", []) ]),
+      M("Wisko", [ WK("30", []), WK("31", []), WK("50", []), WK("74", []) ])
+    ]},
+    sj: { tanggal: today, mandorList: [
+      M("Habibi", [ WK("17", []), WK("20", []), WK("53", []) ]),
+      M("Purba", [ WK("33", []), WK("18", []) ]),
+      M("Lando", [ WK("68", []), WK("77", []) ])
+    ]}
   };
 }
-
 let state = createDefaultData();
-function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
 /* ============================================================
-   AUTOCOMPLETE RIWAYAT NAMA SOPIR
-   ============================================================ */
-function updateSopirAutocomplete(){
-  const namesSet = new Set();
-  try {
-    const savedNames = JSON.parse(localStorage.getItem(SOPIR_HIST_KEY) || "[]");
-    if(Array.isArray(savedNames)) savedNames.forEach(n => { if(n && n.trim()) namesSet.add(n.trim()); });
-  } catch(_){}
-
-  ["th", "sj"].forEach(mode => {
-    (state[mode]?.mandorList || []).forEach(m => {
-      (m.wkList || []).forEach(w => {
-        (w.armada || []).forEach(a => {
-          const nm = String(a?.nama || "").trim();
-          if(nm.length >= 2) namesSet.add(nm);
-        });
-      });
-    });
-  });
-
-  const sorted = Array.from(namesSet).sort((a, b) => a.localeCompare(b, "id"));
-  try { localStorage.setItem(SOPIR_HIST_KEY, JSON.stringify(sorted.slice(0, 200))); } catch(_){}
-
-  const dl = document.getElementById("sopirHistoryList");
-  if(dl){
-    dl.innerHTML = sorted.map(n => `<option value="${esc(n)}"></option>`).join("");
-  }
-}
-
-/* ============================================================
-   TOAST & UNDO
+   TOAST
    ============================================================ */
 function toast(msg){
-  const el = document.getElementById("toast");
-  if(!el) return;
-  el.textContent = msg;
-  el.classList.remove("opacity-0");
+  const t = document.getElementById("toast");
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.remove("opacity-0");
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => el.classList.add("opacity-0"), 2400);
+  toastTimeout = setTimeout(() => t.classList.add("opacity-0"), 2400);
 }
-
-let undoStack = null;
-let undoTimeout;
-function pushUndo(msg, restore){ undoStack = { msg, restore }; showUndo(msg); }
-function doUndo(){
-  if(!undoStack) return;
-  const fn = undoStack.restore;
-  undoStack = null;
-  hideUndo();
-  try { fn(); toast("Dibatalkan"); }
-  catch(e){ console.error("Undo gagal:", e); toast("Gagal undo"); }
-}
-function showUndo(msg){
-  const t = document.getElementById("undoToast");
-  document.getElementById("undoMsg").textContent = msg;
-  t.classList.remove("opacity-0","pointer-events-none");
-  clearTimeout(undoTimeout);
-  undoTimeout = setTimeout(() => hideUndo(), 5500);
-}
-function hideUndo(){ document.getElementById("undoToast").classList.add("opacity-0","pointer-events-none"); }
 
 /* ============================================================
-   PRESERVE FOCUS
-   FIX #2: handle selectionStart null untuk input number
+   AUTOCOMPLETE
    ============================================================ */
-function preserveFocus(callback, focusAfter){
-  const active = document.activeElement;
-  let marker = null;
-  if(active && active.tagName === "INPUT" && active.dataset.mode){
-    marker = {
-      mode: active.dataset.mode,
-      mi: active.dataset.mi, wi: active.dataset.wi, ai: active.dataset.ai,
-      selStart: active.selectionStart, selEnd: active.selectionEnd
-    };
-  }
-  callback();
-  const target = focusAfter || marker;
-  if(target && target.mode){
-    const el = document.querySelector(`[data-mode="${target.mode}"][data-mi="${target.mi}"][data-wi="${target.wi}"][data-ai="${target.ai}"]`);
-    if(el){
-      el.focus();
-      // FIX #2: hanya setSelectionRange jika selStart/selEnd berupa number valid
-      if(marker && Number.isInteger(marker.selStart) && Number.isInteger(marker.selEnd) && el.setSelectionRange){
-        try { el.setSelectionRange(marker.selStart, marker.selEnd); } catch(_){}
-      }
-    }
-  }
+function updateSopirAutocomplete(){
+  const set = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(SOPIR_HIST_KEY) || "[]");
+    if(Array.isArray(saved)) saved.forEach(n => { if(n && n.trim()) set.add(n.trim()); });
+  } catch(_){}
+  ["th","sj"].forEach(mode => {
+    (state[mode]?.mandorList || []).forEach(m => (m.wkList || []).forEach(w =>
+      (w.armada || []).forEach(a => { const nm = String(a?.nama || "").trim(); if(nm.length >= 2) set.add(nm); })
+    ));
+  });
+  const sorted = Array.from(set).sort((a,b) => a.localeCompare(b, "id"));
+  try { localStorage.setItem(SOPIR_HIST_KEY, JSON.stringify(sorted.slice(0, 200))); } catch(_){}
+  const dl = document.getElementById("sopirHistoryList");
+  if(dl) dl.innerHTML = sorted.map(n => `<option value="${esc(n)}"></option>`).join("");
 }
 
 /* ============================================================
-   TANGGAL, HARI & PENCARIAN
+   TANGGAL
    ============================================================ */
 function parseISODate(iso){
   if(!iso) return null;
-  const parts = iso.split("-");
-  if(parts.length !== 3) return null;
-  const [y,m,d] = parts.map(Number);
+  const [y,m,d] = iso.split("-").map(Number);
   if(!y || !m || !d) return null;
   const dt = new Date(y, m-1, d);
-  if(isNaN(dt.getTime())) return null;
-  if(dt.getFullYear() !== y || dt.getMonth() !== m-1 || dt.getDate() !== d) return null;
-  return dt;
+  return (isNaN(dt.getTime()) || dt.getFullYear()!==y || dt.getMonth()!==m-1 || dt.getDate()!==d) ? null : dt;
 }
-
-function tanggalKeHari(iso){
-  const dt = parseISODate(iso);
-  if(!dt) return "";
-  return HARI[dt.getDay()] || "";
-}
-
+function tanggalKeHari(iso){ const dt = parseISODate(iso); return dt ? (HARI[dt.getDay()]||"") : ""; }
 function formatTanggalIndo(iso){
   const dt = parseISODate(iso);
-  if(!dt) return "";
-  return `${HARI[dt.getDay()]}, ${dt.getDate()} ${BULAN[dt.getMonth()]} ${dt.getFullYear()}`;
+  return dt ? `${HARI[dt.getDay()]}, ${dt.getDate()} ${BULAN[dt.getMonth()]} ${dt.getFullYear()}` : "";
 }
-
 function updateHariBox(){
-  const iso = document.getElementById("tanggal").value;
-  document.getElementById("hariBox").textContent = tanggalKeHari(iso) || "—";
+  document.getElementById("hariBox").textContent = tanggalKeHari(document.getElementById("tanggal").value) || "—";
 }
-
 function setTanggalOffset(days){
-  const iso = getOffsetISO(days);
-  document.getElementById("tanggal").value = iso;
+  document.getElementById("tanggal").value = getOffsetISO(days);
   onTanggalChange();
   toast(days === 0 ? "Tanggal diatur ke Hari Ini" : "Tanggal diatur ke Besok");
 }
-
 function onTanggalChange(){
   const tgl = document.getElementById("tanggal").value;
-  state.tanggal = tgl;
-  state.th.tanggal = tgl;
-  state.sj.tanggal = tgl;
-  updateHariBox();
-  save(); 
-  generate();
+  state.tanggal = tgl; state.th.tanggal = tgl; state.sj.tanggal = tgl;
+  updateHariBox(); save(); generate();
 }
-
 function onSearchChange(val){
   searchQuery = String(val || "").trim().toLowerCase();
   const clearBtn = document.getElementById("clearSearchBtn");
   if(clearBtn) clearBtn.classList.toggle("hidden", !searchQuery);
-  renderMode("th");
-  renderMode("sj");
+  renderMode("th"); renderMode("sj");
 }
-
 function clearSearch(){
   const inp = document.getElementById("searchInput");
   if(inp) inp.value = "";
@@ -679,80 +556,78 @@ function clearSearch(){
 }
 
 /* ============================================================
-   MODE SWITCH
-   FIX #6: scrollTo hanya di mobile (sticky bar hanya ada di mobile)
+   MODE
    ============================================================ */
 function switchMode(mode){
+  if(mode !== "th" && mode !== "sj") mode = "th";
   state.activeMode = mode;
-  save();
-  applyModeUI();
-  updateStats();
-  if(window.matchMedia("(max-width: 1023px)").matches){
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  save(); applyModeUI(); updateStats();
+  if(window.matchMedia("(max-width: 1023px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 function applyModeUI(){
-  document.querySelectorAll(".mode-tab").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.mode === state.activeMode);
-  });
-  document.getElementById("panelTH").classList.toggle("active", state.activeMode === "th");
-  document.getElementById("panelSJ").classList.toggle("active", state.activeMode === "sj");
+  const mode = (state.activeMode === "sj") ? "sj" : "th";
+  document.querySelectorAll(".mode-tab").forEach(btn =>
+    btn.classList.toggle("active", btn.dataset.mode === mode));
+  document.getElementById("panelTH").classList.toggle("active", mode === "th");
+  document.getElementById("panelSJ").classList.toggle("active", mode === "sj");
 }
 
 /* ============================================================
-   RENDER & STATISTIK
+   HITUNG
    ============================================================ */
+function hitungWK(w){
+  let totalMentah = 0, totalJumlah = 0, ritase = 0, bongkar = 0;
+  (w.armada || []).forEach(a => {
+    totalMentah += parseNum(a.tandanMentah);
+    totalJumlah += parseNum(a.jumlahTandan);
+    if(String(a?.nama || "").trim()){
+      ritase++;
+      if(a.bongkar !== false) bongkar++;
+    }
+  });
+  return {
+    totalMentah, totalJumlah, ritase, bongkar,
+    persen: totalJumlah > 0 ? (totalMentah / totalJumlah) * 100 : null
+  };
+}
 function getModeCounts(mode){
   const list = state[mode].mandorList || [];
-  let wkCount = 0;
-  let armadaCount = 0;
-  list.forEach(m => {
-    (m.wkList || []).forEach(w => {
-      wkCount++;
-      if(!w.libur){
-        armadaCount += (w.armada || []).filter(a => String(a?.nama || "").trim()).length;
-      }
-    });
-  });
+  let wkCount = 0, armadaCount = 0;
+  list.forEach(m => (m.wkList || []).forEach(w => {
+    wkCount++;
+    if(!w.libur) armadaCount += (w.armada || []).filter(a => String(a?.nama || "").trim()).length;
+  }));
   return { mandorCount: list.length, wkCount, armadaCount };
 }
-
 function updateStats(){
-  const th = getModeCounts("th");
-  const sj = getModeCounts("sj");
+  const th = getModeCounts("th"), sj = getModeCounts("sj");
   document.getElementById("statsTH").textContent = `${th.mandorCount} mandor • ${th.wkCount} WK • ${th.armadaCount} armada`;
   document.getElementById("statsSJ").textContent = `${sj.mandorCount} mandor • ${sj.wkCount} WK • ${sj.armadaCount} armada`;
-
-  const tabTh = document.getElementById("tabCountTH");
-  const tabSj = document.getElementById("tabCountSJ");
+  const tabTh = document.getElementById("tabCountTH"), tabSj = document.getElementById("tabCountSJ");
   if(tabTh) tabTh.textContent = th.armadaCount > 0 ? `(${th.armadaCount})` : (th.wkCount > 0 ? `(${th.wkCount} WK)` : "");
   if(tabSj) tabSj.textContent = sj.armadaCount > 0 ? `(${sj.armadaCount})` : (sj.wkCount > 0 ? `(${sj.wkCount} WK)` : "");
 }
 
+/* ============================================================
+   RENDER
+   ============================================================ */
 function renderMode(mode){
-  const id = "mandorContainer" + (mode === "th" ? "TH" : "SJ");
-  const box = document.getElementById(id);
+  const box = document.getElementById("mandorContainer" + (mode === "th" ? "TH" : "SJ"));
   if(!box) return;
   box.innerHTML = "";
   const data = state[mode];
 
   if(!data.mandorList.length){
-    box.innerHTML = `
-      <div class="text-center py-6 px-4">
-        <p class="text-sm text-slate-600 font-semibold mb-1">Belum ada mandor</p>
-        <p class="text-xs text-slate-500 mb-3">Klik tombol di bawah untuk mulai</p>
-        <button onclick="openTambahMandor('${mode}')"
-          class="inline-flex items-center gap-1.5 text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 px-4 py-2 rounded-lg active:scale-95 transition">
-          Tambah Mandor
-        </button>
-      </div>`;
+    box.append(el("div", { className: "text-center py-6 px-4" },
+      el("p", { className: "text-sm font-semibold mb-1", textContent: "Belum ada mandor", style: "color:var(--fg-2)" }),
+      el("p", { className: "text-xs mb-3", textContent: "Klik tombol di bawah untuk mulai", style: "color:var(--fg-2)" }),
+      el("button", { className: "text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 px-4 py-2 rounded-lg active:scale-95", textContent: "Tambah Mandor", onclick: () => openTambahMandor(mode) })
+    ));
     updateScrollFade(mode);
     return;
   }
 
   let matchFound = 0;
-
   data.mandorList.forEach((m, mi) => {
     const q = searchQuery;
     const mandorMatches = !q || m.nama.toLowerCase().includes(q);
@@ -761,150 +636,206 @@ function renderMode(mode){
       if(String(w.wk).toLowerCase().includes(q)) return true;
       return (w.armada || []).some(a => String(a?.nama || "").toLowerCase().includes(q));
     });
-
     if(q && !mandorMatches && filteredWKs.length === 0) return;
     matchFound++;
 
-    const card = document.createElement("div");
-    card.className = "border border-violet-200 dark:border-violet-800 rounded-xl bg-violet-50/40 dark:bg-violet-950/20 p-2.5 wk-card-enter";
+    const card = el("div", { className: "border border-violet-200 dark:border-violet-800 rounded-xl p-2.5 wk-card-enter", style: "background: var(--bg)" });
 
-    const head = document.createElement("div");
-    head.className = "flex items-center gap-2 mb-2";
-    head.innerHTML = `
-      <input value="${esc(m.nama)}" placeholder="Nama mandor"
-        oninput="setMandorNama('${mode}', ${mi}, this.value)"
-        class="flex-1 min-w-0 font-bold text-violet-800 dark:text-violet-200 bg-transparent border-b border-dashed border-violet-300 dark:border-violet-600 focus:outline-none focus:border-violet-500 text-sm px-1 py-1">
-      <span class="text-[10px] bg-violet-600 text-white px-2 py-0.5 rounded-full whitespace-nowrap no-select">${m.wkList.length} WK</span>
-      <button onclick="hapusMandor('${mode}', ${mi})" aria-label="Hapus mandor" title="Hapus Mandor"
-        class="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition text-base font-bold">✕</button>
-    `;
-    card.appendChild(head);
+    const head = el("div", { className: "flex items-center gap-2 mb-2" });
+    const namaInput = el("input", {
+      value: m.nama,
+      placeholder: "Nama mandor",
+      className: "flex-1 min-w-0 font-bold bg-transparent border-b border-dashed text-sm px-1 py-1",
+      style: "color:#7c3aed; border-color:#c4b5fd",
+      oninput: e => setMandorNama(mode, mi, e.target.value)
+    });
+    head.append(
+      namaInput,
+      el("span", { className: "text-[10px] bg-violet-600 text-white px-2 py-0.5 rounded-full whitespace-nowrap no-select", textContent: `${m.wkList.length} WK` }),
+      el("button", { className: "w-8 h-8 flex items-center justify-center text-red-500 rounded-lg active:scale-90 text-base font-bold", textContent: "✕", onclick: () => hapusMandor(mode, mi) })
+    );
+    card.append(head);
 
-    filteredWKs.forEach(({ w, wi }) => card.appendChild(buildWKCard(mode, m, w, mi, wi)));
+    filteredWKs.forEach(({ w, wi }) => card.append(buildWKCard(mode, m, w, mi, wi)));
 
-    const addBtn = document.createElement("button");
-    addBtn.id = `addWkBtn_${mode}_${mi}`;
-    addBtn.textContent = "+ WK untuk " + (m.nama || "mandor");
-    addBtn.className = "w-full mt-1 py-2 text-[11px] font-bold text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-800 border border-dashed border-violet-300 dark:border-violet-700 hover:bg-violet-50 dark:hover:bg-violet-950/40 rounded-lg transition active:scale-[0.99]";
-    addBtn.onclick = () => openTambahWK(mode, mi);
-    card.appendChild(addBtn);
-
-    box.appendChild(card);
+    const addBtn = el("button", {
+      id: `addWkBtn_${mode}_${mi}`,
+      className: "w-full mt-1 py-2 text-[11px] font-bold border border-dashed rounded-lg active:scale-[0.99]",
+      textContent: "+ WK untuk " + (m.nama || "mandor"),
+      style: "color:#6d28d9; border-color:#c4b5fd; background:var(--bg)",
+      onclick: () => openTambahWK(mode, mi)
+    });
+    card.append(addBtn);
+    box.append(card);
   });
 
   if(searchQuery && matchFound === 0){
-    box.innerHTML = `
-      <div class="text-center py-6 px-4">
-        <p class="text-sm text-slate-500 font-medium">Tidak ada hasil untuk "<span class="font-bold">${esc(searchQuery)}</span>"</p>
-        <button onclick="clearSearch()" class="mt-2 text-xs font-bold text-emerald-600 hover:underline">Reset Pencarian</button>
-      </div>`;
+    box.append(el("div", { className: "text-center py-6 px-4" },
+      el("p", { className: "text-sm font-medium", style: "color:var(--fg-2)" }, `Tidak ada hasil untuk "${searchQuery}"`),
+      el("button", { className: "mt-2 text-xs font-bold text-emerald-600 hover:underline", textContent: "Reset Pencarian", onclick: clearSearch })
+    ));
   }
 
   setTimeout(() => updateScrollFade(mode), 20);
 }
 
+/* ============================================================
+   BUILD WK CARD
+   ============================================================ */
 function buildWKCard(mode, m, w, mi, wi){
-  const validSopirCount = w.armada.filter(a => String(a?.nama || "").trim()).length;
-  const isKosong = !w.libur && validSopirCount === 0;
+  if(!m || !w){ console.warn("buildWKCard: invalid", {mode, mi, wi}); return el("div"); }
 
-  const card = document.createElement("div");
-  card.className = "border rounded-lg p-2 mb-1.5 transition-colors " + (
-    w.libur
-      ? "bg-amber-50 dark:bg-amber-950/20 border-amber-300"
-      : (isKosong
-          ? "bg-slate-50/70 dark:bg-slate-800/80 border-dashed border-slate-300 dark:border-slate-600"
-          : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700")
-  );
+  const validCount = w.armada.filter(a => String(a?.nama || "").trim()).length;
+  const isKosong = !w.libur && validCount === 0;
+  const ring = hitungWK(w);
+  const persenTxt = ring.persen === null ? "—" : fmtPersen(ring.persen) + "%";
 
-  const badgeHtml = w.libur
-    ? `<span class="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full no-select font-semibold">Libur</span>`
+  const cardBg = w.libur ? "rgba(245,158,11,.08)" : "var(--bg)";
+  const cardBorder = w.libur ? "#fcd34d" : (isKosong ? "var(--border-2)" : "var(--border)");
+
+  const card = el("div", {
+    className: "border rounded-lg p-2 mb-1.5 transition-colors",
+    style: `background:${cardBg}; border-color:${cardBorder}; ${isKosong ? "border-style:dashed" : ""}`
+  });
+  card.dataset.wkCard = `${mode}-${mi}-${wi}`;
+
+  const badge = w.libur
+    ? el("span", { className: "text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full no-select font-semibold", textContent: "Libur" })
     : (isKosong
-        ? `<span class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded-full no-select">Kosong</span>`
-        : `<span class="text-[10px] bg-emerald-700 text-white px-1.5 py-0.5 rounded-full no-select font-semibold">${validSopirCount}</span>`);
+        ? el("span", { className: "text-[10px] px-1.5 py-0.5 rounded-full no-select", textContent: "Kosong", style: "background:var(--bg-3);color:var(--fg-2)" })
+        : el("span", { className: "text-[10px] bg-emerald-700 text-white px-1.5 py-0.5 rounded-full no-select font-semibold", textContent: validCount }));
 
-  const head = document.createElement("div");
-  head.className = "flex items-center gap-1.5 mb-1.5";
-  head.innerHTML = `
-    <span class="font-bold text-emerald-800 dark:text-emerald-300 text-sm">WK ${w.wk}</span>
-    ${badgeHtml}
-    <span class="flex-1"></span>
-    <label class="flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-white dark:bg-slate-800 border border-amber-300 px-2 py-1 rounded-md cursor-pointer select-none active:scale-95 transition">
-      <input type="checkbox" ${w.libur?"checked":""} class="accent-amber-500" onchange="toggleLibur('${mode}',${mi},${wi}, this.checked)">
-      <span class="no-select">Libur</span>
-    </label>
-    <button onclick="hapusWK('${mode}',${mi},${wi})" aria-label="Hapus WK" title="Hapus WK ${w.wk}"
-      class="w-8 h-8 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition text-base font-bold">✕</button>
-  `;
-  card.appendChild(head);
+  const persenBadge = !w.libur
+    ? el("span", { className: `text-[10px] badge-persen-${mode} font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap`, textContent: "Persen: " + persenTxt })
+    : null;
+
+  const liburChk = el("input", { type: "checkbox", checked: w.libur, className: "accent-amber-500", onchange: e => toggleLibur(mode, mi, wi, e.target.checked) });
+  const head = el("div", { className: "flex items-center gap-1.5 mb-1.5 flex-wrap" });
+  head.append(
+    el("span", { className: "font-bold text-sm", textContent: "WK " + w.wk, style: "color:var(--th)" }),
+    badge, persenBadge,
+    el("span", { className: "flex-1" }),
+    el("label", { className: "flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-md cursor-pointer select-none active:scale-95 border", style: "color:#b45309;border-color:#fcd34d;background:var(--bg)" },
+      liburChk, el("span", { className: "no-select", textContent: "Libur" })),
+    el("button", { className: "w-8 h-8 flex items-center justify-center text-red-500 rounded-lg active:scale-90 text-base font-bold", textContent: "✕", onclick: () => hapusWK(mode, mi, wi) })
+  );
+  card.append(head);
 
   if(!w.libur){
+    if(w.armada.length > 0){
+      card.append(el("div", { className: "flex items-center gap-1 mb-1 px-1 text-[9px] font-semibold", style: "color:var(--fg-2)" },
+        el("span", { className: "w-5 text-center", textContent: "✓" }),
+        el("span", { className: "flex-1", textContent: "Nama sopir" }),
+        el("span", { className: "w-[60px] text-center", textContent: "Mentah" }),
+        el("span", { className: "w-[60px] text-center", textContent: "Jumlah" }),
+        el("span", { className: "w-8" })
+      ));
+    }
+
     w.armada.forEach((a, ai) => {
-      const row = document.createElement("div");
-      row.className = "sopir-row flex items-center gap-1 mt-1 rounded-md px-1 py-0.5";
-      row.innerHTML = `
-        <span class="text-[11px] text-slate-500 w-5 text-center shrink-0 no-select">${ai+1}.</span>
-        <input data-mode="${mode}" data-mi="${mi}" data-wi="${wi}" data-ai="${ai}"
-          list="sopirHistoryList"
-          value="${esc(a.nama)}" placeholder="Nama sopir (Enter = baris baru)"
-          oninput="setArmada('${mode}',${mi},${wi},${ai}, this.value)"
-          onkeydown="handleSopirKeydown(event, '${mode}',${mi},${wi},${ai})"
-          autocomplete="off"
-          class="flex-1 min-w-0 p-2 text-sm rounded-md border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 focus:border-emerald-500 transition">
-        <button onclick="hapusArmada('${mode}',${mi},${wi},${ai})" aria-label="Hapus sopir" title="Hapus baris"
-          class="w-8 h-8 flex items-center justify-center text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg active:scale-90 transition shrink-0 text-sm font-bold">✕</button>
-      `;
-      card.appendChild(row);
+      const row = el("div", { className: "sopir-row flex items-center gap-1 mt-1 rounded-md px-1 py-0.5" });
+      row.append(
+        el("input", { type: "checkbox", checked: a.bongkar !== false, className: "bongkar-chk shrink-0", title: "Centang jika armada ini bongkar", onchange: e => setBongkar(mode, mi, wi, ai, e.target.checked) }),
+        el("input", {
+          value: a.nama, placeholder: "Nama sopir", list: "sopirHistoryList",
+          dataset: { mode, mi, wi, ai, field: "nama" },
+          className: "flex-1 min-w-0 p-2 text-sm rounded-md border",
+          style: "border-color:var(--border); background:var(--bg)",
+          oninput: e => setArmada(mode, mi, wi, ai, "nama", e.target.value),
+          onkeydown: e => handleSopirKeydown(e, mode, mi, wi, ai)
+        }),
+        el("input", {
+          type: "number", min: "0", step: "any", inputmode: "decimal",
+          value: a.tandanMentah ?? "", placeholder: "0",
+          dataset: { mode, mi, wi, ai, field: "tandanMentah" },
+          className: "tandan-input p-1 text-xs rounded-md border",
+          style: "border-color:#fcd34d; background:var(--amber-soft)",
+          oninput: e => setArmada(mode, mi, wi, ai, "tandanMentah", e.target.value),
+          onfocus: e => e.target.select()
+        }),
+        el("input", {
+          type: "number", min: "0", step: "any", inputmode: "decimal",
+          value: a.jumlahTandan ?? "", placeholder: "0",
+          dataset: { mode, mi, wi, ai, field: "jumlahTandan" },
+          className: "tandan-input p-1 text-xs rounded-md border",
+          style: "border-color:#7dd3fc; background:var(--sj-soft)",
+          oninput: e => setArmada(mode, mi, wi, ai, "jumlahTandan", e.target.value),
+          onfocus: e => e.target.select()
+        }),
+        el("button", { className: "w-8 h-8 flex items-center justify-center text-red-400 rounded-lg active:scale-90 shrink-0 text-sm font-bold", textContent: "✕", onclick: () => hapusArmada(mode, mi, wi, ai) })
+      );
+      card.append(row);
     });
 
-    const btnRow = document.createElement("div");
-    btnRow.className = "mt-1.5 flex items-center gap-1.5";
+    if(w.armada.length > 0){
+      const summary = el("div", { className: "mt-1.5 rounded-md border px-2 py-1.5 text-[10px] flex items-center gap-3 flex-wrap", style: "border-color:var(--border); background:var(--bg-2)" });
+      summary.dataset.wkSummary = `${mode}-${mi}-${wi}`;
+      summary.innerHTML = summaryHtml(mode, ring);
+      card.append(summary);
+    }
 
-    const addBtn = document.createElement("button");
-    addBtn.textContent = "+ Sopir";
-    addBtn.className = "text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900 hover:bg-emerald-200 px-2.5 py-1.5 rounded-md transition active:scale-95";
-    addBtn.onclick = () => tambahArmada(mode, mi, wi);
-    btnRow.appendChild(addBtn);
-
-    const bulkBtn = document.createElement("button");
-    bulkBtn.textContent = "Tempel Daftar";
-    bulkBtn.title = "Tempel banyak nama sopir sekaligus dari WA";
-    bulkBtn.className = "text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 px-2.5 py-1.5 rounded-md transition active:scale-95";
-    bulkBtn.onclick = () => openBulkSopir(mode, mi, wi);
-    btnRow.appendChild(bulkBtn);
-
-    card.appendChild(btnRow);
+    const addBtn = el("button", { className: "text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900 px-2.5 py-1.5 rounded-md active:scale-95", textContent: "+ Sopir", onclick: () => tambahArmada(mode, mi, wi) });
+    const bulkBtn = el("button", { className: "text-[11px] font-semibold px-2.5 py-1.5 rounded-md active:scale-95", textContent: "Tempel Daftar", style: "background:var(--bg-3);color:var(--fg-2)", onclick: () => openBulkSopir(mode, mi, wi) });
+    card.append(el("div", { className: "mt-1.5 flex items-center gap-1.5" }, addBtn, bulkBtn));
   }
 
   return card;
 }
 
-/* ============================================================
-   AKSI & KEYBOARD SHORTCUTS
-   ============================================================ */
-function esc(s){ return String(s||"").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+function summaryHtml(mode, r){
+  const persenTxt = r.persen === null ? "—" : fmtPersen(r.persen) + "%";
+  const color = mode === "th" ? "var(--th)" : "var(--sj)";
+  return `
+    <span>Total Tandan: <b style="color:var(--fg)">${fmtNum(r.totalJumlah)}</b></span>
+    <span>Mentah: <b style="color:#b45309">${fmtNum(r.totalMentah)}</b></span>
+    <span>Persen: <b style="color:${color}">${persenTxt}</b></span>
+    <span>Rit: <b style="color:var(--fg)">${r.ritase}</b></span>
+    <span>Bongkar: <b style="color:#047857">${r.bongkar}</b></span>
+  `;
+}
 
-function handleSopirKeydown(e, mode, mi, wi, ai){
-  if(e.key === "Enter"){
-    e.preventDefault();
-    const wk = state[mode].mandorList[mi]?.wkList[wi];
-    if(!wk) return;
-    if(ai === wk.armada.length - 1){
-      tambahArmada(mode, mi, wi);
-    } else {
-      const nextEl = document.querySelector(`[data-mode="${mode}"][data-mi="${mi}"][data-wi="${wi}"][data-ai="${ai + 1}"]`);
-      if(nextEl) nextEl.focus();
-    }
-  } else if(e.key === "Backspace" && e.target.value === ""){
-    const wk = state[mode].mandorList[mi]?.wkList[wi];
-    if(wk && wk.armada.length > 1){
-      e.preventDefault();
-      const targetAi = Math.max(0, ai - 1);
-      hapusArmada(mode, mi, wi, ai, { mi, wi, ai: targetAi, mode });
+/* ============================================================
+   PRESERVE FOCUS + KEYBOARD
+   ============================================================ */
+function preserveFocus(callback, focusAfter){
+  const active = document.activeElement;
+  let marker = null;
+  if(active && active.tagName === "INPUT" && active.dataset.mode){
+    marker = {
+      mode: active.dataset.mode, mi: active.dataset.mi, wi: active.dataset.wi, ai: active.dataset.ai,
+      field: active.dataset.field || "nama",
+      selStart: active.selectionStart, selEnd: active.selectionEnd
+    };
+  }
+  callback();
+  const target = focusAfter || marker;
+  if(target && target.mode){
+    const el = document.querySelector(`[data-mode="${target.mode}"][data-mi="${target.mi}"][data-wi="${target.wi}"][data-ai="${target.ai}"][data-field="${target.field}"]`);
+    if(el){
+      el.focus();
+      if(marker && Number.isInteger(marker.selStart) && Number.isInteger(marker.selEnd) && el.setSelectionRange){
+        try { el.setSelectionRange(marker.selStart, marker.selEnd); } catch(_){}
+      }
     }
   }
 }
 
-/* FIX #5: re-render (debounce) saat nama mandor diubah selama pencarian aktif */
+function handleSopirKeydown(e, mode, mi, wi, ai){
+  const wk = state[mode].mandorList[mi]?.wkList[wi];
+  if(!wk) return;
+  if(e.key === "Enter"){
+    e.preventDefault();
+    if(ai === wk.armada.length - 1) tambahArmada(mode, mi, wi);
+    else document.querySelector(`[data-mode="${mode}"][data-mi="${mi}"][data-wi="${wi}"][data-ai="${ai + 1}"][data-field="nama"]`)?.focus();
+  } else if(e.key === "Backspace" && e.target.value === "" && e.target.dataset.field === "nama" && wk.armada.length > 1){
+    e.preventDefault();
+    hapusArmada(mode, mi, wi, ai, { mi, wi, ai: Math.max(0, ai - 1), mode, field: "nama" });
+  }
+}
+
+/* ============================================================
+   AKSI
+   ============================================================ */
 function setMandorNama(mode, mi, val){
   state[mode].mandorList[mi].nama = String(val || "");
   const btn = document.getElementById(`addWkBtn_${mode}_${mi}`);
@@ -923,22 +854,25 @@ function hapusMandor(mode, mi){
     const snapshot = clone(state[mode].mandorList);
     state[mode].mandorList.splice(mi, 1);
     save(); renderMode(mode); generate();
-    pushUndo(`Mandor "${m.nama || "(tanpa nama)"}" dihapus`, () => {
-      state[mode].mandorList = snapshot;
-      save(); renderMode(mode); generate();
-    });
+    toast(`Mandor "${m.nama || "(tanpa nama)"}" dihapus`);
+    setTimeout(() => {
+      if(confirm("Undo hapus mandor?")){
+        state[mode].mandorList = snapshot;
+        save(); renderMode(mode); generate();
+        toast("Dibatalkan");
+      }
+    }, 100);
   };
-
   if(m.wkList && m.wkList.length > 0){
-    askConfirm(
-      `Hapus Mandor ${m.nama || "(tanpa nama)"}?`,
-      `Mandor ini memiliki ${m.wkList.length} WK di dalamnya. Data tetap bisa di-Undo selama 5 detik.`,
-      doDelete,
-      true
-    );
-  } else {
-    doDelete();
-  }
+    openModal({
+      title: `Hapus Mandor ${m.nama || "(tanpa nama)"}?`,
+      body: el("p", { className: "text-sm", style: "color:var(--fg-2)", textContent: `Mandor ini memiliki ${m.wkList.length} WK. Setelah dihapus akan muncul konfirmasi undo.` }),
+      actions: [
+        { label: "Batal" },
+        { label: "Ya, hapus", primary: true, danger: true, onClick: () => { closeModal(); doDelete(); } }
+      ]
+    });
+  } else doDelete();
 }
 
 function toggleLibur(mode, mi, wi, val){
@@ -948,7 +882,6 @@ function toggleLibur(mode, mi, wi, val){
   save(); renderMode(mode); generate();
 }
 
-/* FIX #3: setelah hapus WK, fokus ke tombol tambah WK mandor agar tidak hilang ke body */
 function hapusWK(mode, mi, wi){
   const w = state[mode].mandorList[mi]?.wkList[wi];
   if(!w) return;
@@ -957,14 +890,15 @@ function hapusWK(mode, mi, wi){
     state[mode].mandorList[mi].wkList.splice(wi, 1);
     save(); renderMode(mode); generate();
   }, null);
-  pushUndo(`WK ${w.wk} dihapus`, () => {
-    state[mode].mandorList[mi].wkList = snapshot;
-    save(); renderMode(mode); generate();
-  });
+  toast(`WK ${w.wk} dihapus`);
   setTimeout(() => {
-    const btn = document.getElementById(`addWkBtn_${mode}_${mi}`);
-    if(btn) btn.focus();
-  }, 50);
+    if(confirm(`Undo hapus WK ${w.wk}?`)){
+      state[mode].mandorList[mi].wkList = snapshot;
+      save(); renderMode(mode); generate();
+      toast("Dibatalkan");
+    }
+  }, 100);
+  setTimeout(() => document.getElementById(`addWkBtn_${mode}_${mi}`)?.focus(), 50);
 }
 
 function tambahArmada(mode, mi, wi){
@@ -974,120 +908,161 @@ function tambahArmada(mode, mi, wi){
   wk.armada.push(A(""));
   save(); renderMode(mode); generate();
   setTimeout(() => {
-    const el = document.querySelector(`[data-mode="${mode}"][data-mi="${mi}"][data-wi="${wi}"][data-ai="${newIdx}"]`);
-    if(el){ el.focus(); el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    const inp = document.querySelector(`[data-mode="${mode}"][data-mi="${mi}"][data-wi="${wi}"][data-ai="${newIdx}"][data-field="nama"]`);
+    if(inp){ inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
   }, 40);
 }
 
-/* FIX #7 & #20: snapshot undo diambil dari array baru (bukan clone setelah splice) + defensive nama */
 function hapusArmada(mode, mi, wi, ai, focusAfter){
   const wk = state[mode].mandorList[mi]?.wkList[wi];
   if(!wk) return;
   const removed = wk.armada[ai];
   if(!removed) return;
-  const snapshot = clone(wk.armada);   // FIX #7: snapshot SEBELUM splice
+  const snapshot = clone(wk.armada);
   preserveFocus(() => {
     wk.armada.splice(ai, 1);
     save(); renderMode(mode); generate();
   }, focusAfter);
-  const removedName = String(removed.nama || "").trim();  // FIX #20: defensive
-  if(removedName){
-    pushUndo(`Sopir "${removedName}" dihapus`, () => {
-      wk.armada = snapshot;
-      save(); renderMode(mode); generate();
-    });
+  if(String(removed.nama || "").trim()){
+    toast(`Sopir "${removed.nama.trim()}" dihapus`);
+    setTimeout(() => {
+      if(confirm(`Undo hapus sopir "${removed.nama.trim()}"?`)){
+        wk.armada = snapshot;
+        save(); renderMode(mode); generate();
+        toast("Dibatalkan");
+      }
+    }, 100);
   }
 }
 
-function setArmada(mode, mi, wi, ai, val){
+function setArmada(mode, mi, wi, ai, field, val){
   const wk = state[mode].mandorList[mi]?.wkList[wi];
   if(!wk || !wk.armada[ai]) return;
-  wk.armada[ai].nama = String(val || "");
-  save(); generate();
+  const a = wk.armada[ai];
+  if(field === "nama") a.nama = String(val || "");
+  else if(field === "tandanMentah") a.tandanMentah = String(val || "");
+  else if(field === "jumlahTandan") a.jumlahTandan = String(val || "");
+  save();
+  refreshWKCard(mode, mi, wi);
+  clearTimeout(genTimer);
+  genTimer = setTimeout(generate, 200);
+}
+
+function setBongkar(mode, mi, wi, ai, checked){
+  const wk = state[mode].mandorList[mi]?.wkList[wi];
+  if(!wk || !wk.armada[ai]) return;
+  wk.armada[ai].bongkar = !!checked;
+  save();
+  refreshWKCard(mode, mi, wi);
+  clearTimeout(genTimer);
+  genTimer = setTimeout(generate, 200);
+}
+
+function refreshWKCard(mode, mi, wi){
+  const wk = state[mode].mandorList[mi]?.wkList[wi];
+  if(!wk) return;
+  const r = hitungWK(wk);
+  const persenTxt = r.persen === null ? "—" : fmtPersen(r.persen) + "%";
+  document.querySelectorAll(`[data-wk-card="${mode}-${mi}-${wi}"]`).forEach(card => {
+    const badge = card.querySelector(`.badge-persen-${mode}`);
+    if(badge) badge.textContent = "Persen: " + persenTxt;
+    const summary = card.querySelector(`[data-wk-summary="${mode}-${mi}-${wi}"]`);
+    if(summary) summary.innerHTML = summaryHtml(mode, r);
+    const countBadge = card.querySelector(".bg-emerald-700.rounded-full");
+    if(countBadge) countBadge.textContent = wk.armada.filter(a => String(a?.nama || "").trim()).length;
+  });
 }
 
 function clearArmadaMode(mode){
   const label = mode.toUpperCase();
-  askConfirm(
-    `Kosongkan sopir PKS ${label}?`,
-    `Semua nama sopir di PKS ${label} akan dikosongkan (Mandor & nomor WK tetap tersimpan) untuk persiapan input hari berikutnya.`,
-    () => {
-      const snapshot = clone(state[mode]);
-      state[mode].mandorList.forEach(m => {
-        m.wkList.forEach(w => {
-          w.armada = [];
-          w.libur = false;
-        });
-      });
-      save(); renderMode(mode); generate();
-      toast(`Daftar sopir ${label} dikosongkan`);
-      pushUndo(`Kosongkan sopir ${label}`, () => {
-        state[mode] = snapshot;
-        save(); renderMode(mode); generate();
-      });
-    },
-    true
-  );
+  openModal({
+    title: `Kosongkan sopir PKS ${label}?`,
+    body: el("p", { className: "text-sm", style: "color:var(--fg-2)", textContent: `Semua sopir, tandan, dan status bongkar di PKS ${label} akan dikosongkan (Mandor & WK tetap).` }),
+    actions: [
+      { label: "Batal" },
+      { label: "Ya, kosongkan", primary: true, danger: true, onClick: () => {
+        const snapshot = clone(state[mode]);
+        state[mode].mandorList.forEach(m => m.wkList.forEach(w => { w.armada = []; w.libur = false; }));
+        save(); renderMode(mode); generate(); closeModal();
+        toast(`Daftar sopir ${label} dikosongkan`);
+        setTimeout(() => {
+          if(confirm(`Undo kosongkan sopir ${label}?`)){
+            state[mode] = snapshot;
+            save(); renderMode(mode); generate();
+            toast("Dibatalkan");
+          }
+        }, 100);
+      }}
+    ]
+  });
 }
 
 /* ============================================================
-   MODAL TEMPEL MASSAL SOPIR
+   BULK
    ============================================================ */
-let bulkTarget = null;
 function openBulkSopir(mode, mi, wi){
   const wk = state[mode].mandorList[mi]?.wkList[wi];
   if(!wk) return;
-  bulkTarget = { mode, mi, wi };
-  document.getElementById("modalBulkTitle").textContent = `Tempel Daftar Sopir — WK ${wk.wk}`;
-  document.getElementById("bulkTextarea").value = "";
-  document.getElementById("modalBulk").classList.remove("hidden");
-  setTimeout(() => document.getElementById("bulkTextarea").focus(), 150);
-}
-
-function confirmBulkSopir(){
-  if(!bulkTarget) return;
-  const { mode, mi, wi } = bulkTarget;
-  const wk = state[mode].mandorList[mi]?.wkList[wi];
-  if(!wk) return;
-
-  const raw = document.getElementById("bulkTextarea").value;
-  const lines = raw.split(/\r?\n/)
-    .map(line => line.replace(/^[\s\d\.\-\)\*•]+/, "").trim())
-    .filter(Boolean);
-
-  if(!lines.length){
-    toast("Tidak ada nama yang valid");
-    return;
-  }
-
-  wk.armada = wk.armada.filter(a => String(a?.nama || "").trim());
-
-  const existing = new Set(wk.armada.map(a => a.nama.trim().toLowerCase()));
-  let added = 0, skipped = 0;
-  lines.forEach(nama => {
-    const key = nama.toLowerCase();
-    if(existing.has(key)){ skipped++; return; }
-    wk.armada.push(A(nama));
-    existing.add(key);
-    added++;
+  const ta = el("textarea", { rows: 6, placeholder: "1. Budi\n2. Andi\n3. Slamet", className: "w-full p-3 rounded-lg border text-sm", style: "border-color:var(--border-2)" });
+  openModal({
+    title: `Tempel Daftar Sopir — WK ${wk.wk}`,
+    body: el("div", {},
+      el("p", { className: "text-xs mb-2", style: "color:var(--fg-2)", textContent: "Tempel nama sopir dari WA (satu per baris). Nomor urut dibersihkan otomatis, duplikat dilewati." }),
+      ta
+    ),
+    actions: [
+      { label: "Batal" },
+      { label: "Masukkan Semua", primary: true, onClick: () => {
+        const lines = ta.value.split(/\r?\n/).map(l => l.replace(/^[\s\d\.\-\)\*•]+/, "").trim()).filter(Boolean);
+        if(!lines.length){ toast("Tidak ada nama yang valid"); return; }
+        wk.armada = wk.armada.filter(a => String(a?.nama || "").trim());
+        const existing = new Set(wk.armada.map(a => a.nama.trim().toLowerCase()));
+        let added = 0, skipped = 0;
+        lines.forEach(nama => {
+          const key = nama.toLowerCase();
+          if(existing.has(key)){ skipped++; return; }
+          wk.armada.push(A(nama)); existing.add(key); added++;
+        });
+        save(); renderMode(mode); generate(); closeModal();
+        if(added === 0) toast(`Semua ${skipped} nama sudah ada`);
+        else if(skipped > 0) toast(`${added} ditambahkan, ${skipped} duplikat dilewati`);
+        else toast(`${added} sopir ditambahkan ke WK ${wk.wk}`);
+      }}
+    ]
   });
-
-  save();
-  renderMode(mode);
-  generate();
-  closeModal("modalBulk");
-
-  if(added === 0){
-    toast(`Semua ${skipped} nama sudah ada (duplikat)`);
-  } else if(skipped > 0){
-    toast(`${added} sopir ditambahkan, ${skipped} duplikat dilewati`);
-  } else {
-    toast(`${added} sopir ditambahkan ke WK ${wk.wk}`);
-  }
+  setTimeout(() => ta.focus(), 100);
 }
 
 /* ============================================================
-   MODAL TAMBAH WK
+   MODAL GENERIK
+   ============================================================ */
+function openModal({ title, body, actions = [] }){
+  document.getElementById("modalTitle").textContent = title || "";
+  const bodyEl = document.getElementById("modalBody");
+  bodyEl.innerHTML = "";
+  if(typeof body === "string") bodyEl.innerHTML = body;
+  else if(body) bodyEl.append(body);
+
+  const acts = document.getElementById("modalActions");
+  acts.innerHTML = "";
+  actions.forEach(a => {
+    const btn = el("button", {
+      className: "flex-1 py-3 rounded-xl font-bold text-sm active:scale-[0.98]",
+      textContent: a.label || "OK",
+      style: a.primary
+        ? (a.danger ? "background:#ef4444;color:#fff" : "background:#10b981;color:#fff")
+        : "background:var(--bg-3);color:var(--fg)",
+      onclick: a.onClick || closeModal
+    });
+    acts.append(btn);
+  });
+
+  document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal(){ document.getElementById("modal").classList.add("hidden"); }
+
+/* ============================================================
+   TAMBAH WK / MANDOR
    ============================================================ */
 let wkTargetMode = "th";
 function openTambahWK(mode, mandorIdx){
@@ -1096,101 +1071,113 @@ function openTambahWK(mode, mandorIdx){
   if(data.mandorList.length === 0){ toast("Tambah mandor dulu"); return; }
   const target = (mandorIdx !== undefined && data.mandorList[mandorIdx]) ? mandorIdx : 0;
 
-  document.getElementById("modalWKTitle").textContent = "Tambah WK " + (wkTargetMode === "th" ? "TH" : "SJ");
+  const sel = el("select", { className: "w-full mt-1 p-3 rounded-lg border font-semibold mb-3", style: "border-color:var(--border-2)" });
+  data.mandorList.forEach((m, i) => {
+    const opt = document.createElement("option");
+    opt.value = i; opt.textContent = m.nama || "(tanpa nama)";
+    if(i === target) opt.selected = true;
+    sel.append(opt);
+  });
 
-  const sel = document.getElementById("mMandor");
-  sel.innerHTML = data.mandorList.map((m, i) =>
-    `<option value="${i}" ${i === target ? "selected" : ""}>${esc(m.nama) || "(tanpa nama)"}</option>`
-  ).join("");
+  const inp = el("input", { type: "number", min: "1", inputmode: "numeric", className: "w-full mt-1 p-3 rounded-lg border font-bold text-lg text-center", style: "border-color:var(--border-2)" });
+  inp.addEventListener("keydown", e => { if(e.key === "Enter") confirmTambahWK(); });
 
+  const quick = el("div", { className: "grid grid-cols-8 gap-1 max-h-24 overflow-y-auto scroll-y" });
   const used = new Set();
   data.mandorList.forEach(m => m.wkList.forEach(w => used.add(w.wk)));
-  const q = document.getElementById("quickWK");
-  q.innerHTML = "";
   let shown = 0;
   for(let i=1; i<=80 && shown<16; i++){
     const s = String(i);
     if(used.has(s)) continue;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = s;
-    btn.className = "text-xs py-2 rounded bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 font-bold active:scale-95 transition";
-    btn.onclick = () => { document.getElementById("mWkNum").value = s; };
-    q.appendChild(btn);
+    quick.append(el("button", { type: "button", className: "text-xs py-2 rounded font-bold active:scale-95", textContent: s, style: "background:var(--th-soft);color:var(--th)", onclick: () => { inp.value = s; } }));
     shown++;
   }
 
-  document.getElementById("mWkNum").value = "";
-  document.getElementById("modalWK").classList.remove("hidden");
-  setTimeout(() => document.getElementById("mWkNum").focus(), 150);
-}
+  openModal({
+    title: "Tambah WK " + (wkTargetMode === "th" ? "TH" : "SJ"),
+    body: el("div", {},
+      el("label", { className: "text-xs font-semibold", style: "color:var(--fg-2)", textContent: "Mandor" }),
+      sel,
+      el("label", { className: "text-xs font-semibold", style: "color:var(--fg-2)", textContent: "Nomor WK" }),
+      inp,
+      el("p", { className: "text-[10px] my-1.5", style: "color:var(--fg-2)", textContent: "Pilih cepat:" }),
+      quick
+    ),
+    actions: [
+      { label: "Batal" },
+      { label: "Tambah", primary: true, onClick: confirmTambahWK }
+    ]
+  });
+  setTimeout(() => inp.focus(), 100);
 
+  openTambahWK._sel = sel; openTambahWK._inp = inp;
+}
 function confirmTambahWK(){
   const data = state[wkTargetMode];
-  const mi = parseInt(document.getElementById("mMandor").value, 10);
-  const wkRaw = document.getElementById("mWkNum").value.trim();
-
-  if(!Number.isFinite(mi) || mi < 0 || mi >= data.mandorList.length){
-    toast("Mandor tidak valid"); return;
-  }
+  const sel = openTambahWK._sel, inp = openTambahWK._inp;
+  if(!sel || !inp){ closeModal(); return; }
+  const mi = parseInt(sel.value, 10);
+  const wkRaw = inp.value.trim();
+  if(!Number.isFinite(mi) || mi < 0 || mi >= data.mandorList.length){ toast("Mandor tidak valid"); return; }
   if(!wkRaw){ toast("Nomor WK kosong"); return; }
   if(!/^\d+$/.test(wkRaw)){ toast("WK harus angka"); return; }
-
   const wk = String(parseInt(wkRaw, 10));
-  const duplicateMandor = data.mandorList.find(m => m.wkList.some(w => w.wk === wk));
-  if(duplicateMandor){
-    toast(`WK ${wk} sudah ada di ${duplicateMandor.nama || "mandor lain"}`);
-    return;
-  }
-
+  const dup = data.mandorList.find(m => m.wkList.some(w => w.wk === wk));
+  if(dup){ toast(`WK ${wk} sudah ada di ${dup.nama || "mandor lain"}`); return; }
   data.mandorList[mi].wkList.push(WK(wk, []));
-  data.mandorList[mi].wkList.sort((a,b)=>(parseInt(a.wk,10)||0)-(parseInt(b.wk,10)||0));
+  data.mandorList[mi].wkList.sort((a,b) => (parseInt(a.wk,10)||0) - (parseInt(b.wk,10)||0));
   save(); renderMode(wkTargetMode); generate();
-  closeModal("modalWK");
+  closeModal();
   toast("WK " + wk + " ditambah");
 }
 
-/* ============================================================
-   MODAL MANDOR
-   ============================================================ */
 let mandorTargetMode = "th";
 function openTambahMandor(mode){
   mandorTargetMode = mode || "th";
-  document.getElementById("modalMandorTitle").textContent = "Mandor Baru — " + (mandorTargetMode === "th" ? "TH" : "SJ");
-  document.getElementById("mMandorNama").value = "";
-  document.getElementById("modalMandor").classList.remove("hidden");
-  setTimeout(() => document.getElementById("mMandorNama").focus(), 150);
+  const inp = el("input", { type: "text", placeholder: "cth: Rangga", className: "w-full mt-1 p-3 rounded-lg border", style: "border-color:var(--border-2)", autocomplete: "off" });
+  inp.addEventListener("keydown", e => { if(e.key === "Enter") confirmTambahMandor(); });
+  openModal({
+    title: "Mandor Baru — " + (mandorTargetMode === "th" ? "TH" : "SJ"),
+    body: el("div", {},
+      el("label", { className: "text-xs font-semibold", style: "color:var(--fg-2)", textContent: "Nama Mandor" }),
+      inp
+    ),
+    actions: [
+      { label: "Batal" },
+      { label: "Simpan", primary: true, onClick: confirmTambahMandor }
+    ]
+  });
+  setTimeout(() => inp.focus(), 100);
+  openTambahMandor._inp = inp;
 }
 function confirmTambahMandor(){
-  const nama = document.getElementById("mMandorNama").value.trim();
+  const inp = openTambahMandor._inp;
+  if(!inp){ closeModal(); return; }
+  const nama = inp.value.trim();
   if(!nama){ toast("Nama kosong"); return; }
   const data = state[mandorTargetMode];
-  if(data.mandorList.some(m => m.nama.toLowerCase() === nama.toLowerCase())){
-    toast("Mandor sudah ada"); return;
-  }
+  if(data.mandorList.some(m => m.nama.toLowerCase() === nama.toLowerCase())){ toast("Mandor sudah ada"); return; }
   data.mandorList.push(M(nama, []));
   save(); renderMode(mandorTargetMode); generate();
-  closeModal("modalMandor");
+  closeModal();
   toast("Mandor " + nama + " ditambah");
 }
 
 /* ============================================================
-   FORMAT PESAN
+   REPORTS
    ============================================================ */
 function buildPesan(mode){
   const d = state[mode];
   const label = mode === "sj" ? "SJ" : "TH";
   const sub = SUBTITLE[mode] || "";
-  const tglLengkap = formatTanggalIndo(state.tanggal);
-
+  const tgl = formatTanggalIndo(state.tanggal);
   let msg = `*LIST ARMADA KIRIM PKS ${label} - ${sub}*\n`;
-  if(tglLengkap) msg += `${tglLengkap}\n`;
+  if(tgl) msg += `${tgl}\n`;
   msg += `\n`;
 
   const allWK = [];
   d.mandorList.forEach(m => m.wkList.forEach(w => allWK.push(w)));
   allWK.sort((a,b) => (parseInt(a.wk,10)||0) - (parseInt(b.wk,10)||0));
-
   if(!allWK.length) return msg + "_(belum ada WK)_";
 
   let total = 0;
@@ -1198,158 +1185,171 @@ function buildPesan(mode){
     if(!w.wk || String(w.wk).trim() === "") return;
     msg += `WK ${w.wk}\n`;
     if(w.libur){ msg += `*Libur Panen*\n\n`; return; }
-    const rows = w.armada.filter(a => String(a?.nama || "").trim());
-    rows.forEach((a, i) => {
-      msg += `${i+1}. ${a.nama.trim()}\n`;
-      total++;
-    });
+    w.armada.filter(a => String(a?.nama || "").trim()).forEach((a, i) => { msg += `${i+1}. ${a.nama.trim()}\n`; total++; });
     msg += "\n";
   });
-
-  if(total > 0){
-    msg += `━━━━━━━━━━━━━\n`;
-    msg += `*TOTAL: ${total} armada*\n\n`;
-  }
-
+  if(total > 0){ msg += `━━━━━━━━━━━━━\n*TOTAL: ${total} armada*\n\n`; }
   return msg.trim();
+}
+
+function buildArmada(mode){
+  const d = state[mode];
+  const label = mode === "sj" ? "SJ" : "TH";
+  const tgl = formatTanggalIndo(state.tanggal);
+  const allWK = [];
+  d.mandorList.forEach(m => m.wkList.forEach(w => allWK.push(w)));
+  allWK.sort((a,b) => (parseInt(a.wk,10)||0) - (parseInt(b.wk,10)||0));
+
+  let totalTerdaftar = 0, totalBongkar = 0;
+  const linesTerdaftar = [], linesBongkar = [];
+  allWK.forEach(w => {
+    if(!w.wk || String(w.wk).trim() === "") return;
+    if(w.libur){
+      linesTerdaftar.push(`• WK ${w.wk}=Libur Panen`);
+      linesBongkar.push(`• WK ${w.wk}=Libur Panen`);
+      return;
+    }
+    const r = hitungWK(w);
+    linesTerdaftar.push(`• WK ${w.wk}=${r.ritase}Rit☑️`);
+    linesBongkar.push(`• WK ${w.wk}=${r.bongkar}Rit☑️`);
+    totalTerdaftar += r.ritase;
+    totalBongkar += r.bongkar;
+  });
+
+  let msg = `Pengiriman TBS plasma ke PKS ${label}.\n`;
+  if(tgl) msg += `${tgl}\n`;
+  msg += `\nJml. Armada terdaftar:${totalTerdaftar}Rit☑️\n\n`;
+  msg += linesTerdaftar.join("\n") + `\n• TOTAL=${totalTerdaftar}Rit☑️\n\n`;
+  msg += `Jml. Armada Bongkar:${totalBongkar}Rit☑️\n\n`;
+  msg += linesBongkar.join("\n") + `\n• TOTAL=${totalBongkar}Rit☑️`;
+  return msg;
+}
+
+function buildRekap(mode){
+  const d = state[mode];
+  const labelPKS = PKS_LABEL[mode];
+  const tgl = formatTanggalIndo(state.tanggal);
+  let msg = `*REKAP TANDAN MENTAH — ${labelPKS}*\n`;
+  if(tgl) msg += `${tgl}\n`;
+  msg += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+  const allWK = [];
+  d.mandorList.forEach(m => m.wkList.forEach(w => allWK.push(w)));
+  allWK.sort((a,b) => (parseInt(a.wk,10)||0) - (parseInt(b.wk,10)||0));
+  if(!allWK.length) return msg + "_(belum ada WK)_";
+
+  let gM = 0, gJ = 0, gR = 0, gB = 0, no = 0;
+  allWK.forEach(w => {
+    if(!w.wk || String(w.wk).trim() === "") return;
+    no++;
+    if(w.libur){ msg += `${no}. WK ${w.wk}\n   *Libur Panen*\n\n`; return; }
+    const r = hitungWK(w);
+    const persenTxt = r.persen === null ? "—" : fmtPersen(r.persen);
+    msg += `${no}. ${mode.toUpperCase()} WK ${w.wk}\n`;
+    msg += `   Total Tandan  : ${fmtNum(r.totalJumlah)}\n`;
+    msg += `   Tandan Mentah : ${fmtNum(r.totalMentah)}\n`;
+    msg += `   Persentase %  : ${persenTxt}\n`;
+    msg += `   Ritase armada : ${r.ritase}\n`;
+    msg += `   Bongkar       : ${r.bongkar}\n\n`;
+    gM += r.totalMentah; gJ += r.totalJumlah; gR += r.ritase; gB += r.bongkar;
+  });
+
+  msg += `━━━━━━━━━━━━━━━━━━━━\n*TOTAL ${mode.toUpperCase()}*\n`;
+  msg += `Total Tandan  : ${fmtNum(gJ)}\n`;
+  msg += `Tandan Mentah : ${fmtNum(gM)}\n`;
+  msg += `Persentase %  : ${gJ > 0 ? fmtPersen((gM / gJ) * 100) : "—"}\n`;
+  msg += `Ritase armada : ${gR}\n`;
+  msg += `Bongkar       : ${gB}\n`;
+  return msg.trim();
+}
+
+function buildReport(mode, kind){
+  if(kind === "armada") return buildArmada(mode);
+  if(kind === "persen") return buildRekap(mode);
+  return buildPesan(mode);
 }
 
 function generate(){
   document.getElementById("outTH").textContent = buildPesan("th");
   document.getElementById("outSJ").textContent = buildPesan("sj");
+  document.getElementById("outArmadaTH").textContent = buildArmada("th");
+  document.getElementById("outArmadaSJ").textContent = buildArmada("sj");
+  document.getElementById("outRekapTH").textContent = buildRekap("th");
+  document.getElementById("outRekapSJ").textContent = buildRekap("sj");
   updateStats();
   updateSopirAutocomplete();
 }
 
 /* ============================================================
-   SCROLL MODERN (FIX #13: fade hanya relevan di desktop)
+   SHEET (mobile)
+   ============================================================ */
+function openSheet(kind){
+  const mode = (state.activeMode === "sj") ? "sj" : "th";
+  const label = mode === "th" ? "TH" : "SJ";
+  const title = `${REPORT_KIND[kind] || "Rekap"} — PKS ${label}`;
+  const content = buildReport(mode, kind);
+
+  const pre = el("pre", { className: "text-[12px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words font-sans", textContent: content, style: "background:var(--bg-2)" });
+  openModal({
+    title,
+    body: pre,
+    actions: [
+      { label: "Salin", primary: true, onClick: () => copyText(content, "Disalin") },
+      { label: "Tutup" }
+    ]
+  });
+}
+
+/* ============================================================
+   SCROLL
    ============================================================ */
 function updateScrollFade(mode){
   if(!window.matchMedia("(min-width: 1024px)").matches) return;
-  const id = "mandorContainer" + (mode === "th" ? "TH" : "SJ");
-  const container = document.getElementById(id);
-  if(!container) return;
-  const parent = container.parentElement;
-  if(!parent || !parent.classList.contains("scroll-fade")) return;
-  const st = container.scrollTop;
-  const sh = container.scrollHeight;
-  const ch = container.clientHeight;
-  parent.classList.toggle("scrolled-top", st > 10);
-  parent.classList.toggle("scrolled-bottom", st + ch < sh - 10);
+  const c = document.getElementById("mandorContainer" + (mode === "th" ? "TH" : "SJ"));
+  if(!c) return;
+  const p = c.parentElement;
+  if(!p || !p.classList.contains("scroll-fade")) return;
+  p.classList.toggle("scrolled-top", c.scrollTop > 10);
+  p.classList.toggle("scrolled-bottom", c.scrollTop + c.clientHeight < c.scrollHeight - 10);
 }
 function scrollToTop(){ window.scrollTo({ top: 0, behavior: "smooth" }); }
-
 window.addEventListener("scroll", () => {
-  const btn = document.getElementById("scrollTopBtn");
-  if(btn) btn.classList.toggle("show", window.scrollY > 240);
+  document.getElementById("scrollTopBtn")?.classList.toggle("show", window.scrollY > 240);
 }, { passive: true });
 
 /* ============================================================
-   KONFIRMASI
+   COPY & FULLSCREEN
    ============================================================ */
-let confirmCallback = null;
-function askConfirm(title, info, cb, danger){
-  document.getElementById("confirmTitle").textContent = title;
-  document.getElementById("confirmInfo").textContent = info;
-  const ok = document.getElementById("confirmOk");
-  ok.className = danger
-    ? "flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg text-sm active:scale-[0.98] transition"
-    : "flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg text-sm active:scale-[0.98] transition";
-  confirmCallback = cb;
-  document.getElementById("modalConfirm").classList.remove("hidden");
+async function copyText(txt, successMsg){
+  try { await navigator.clipboard.writeText(txt); toast(successMsg); return; } catch(_){}
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast(successMsg); }
+  catch(_){ toast("Gagal salin"); }
+  finally { document.body.removeChild(ta); }
 }
-function confirmAction(){
-  const cb = confirmCallback;
-  confirmCallback = null;
-  closeModal("modalConfirm");
-  if(cb){ try { cb(); } catch(e){ console.error(e); toast("Terjadi kesalahan"); } }
+async function copyReport(mode, kind){
+  await copyText(buildReport(mode, kind), `${REPORT_KIND[kind]} ${mode.toUpperCase()} disalin`);
+}
+
+function openFullscreen(mode, kind){
+  const title = `${REPORT_KIND[kind] || "Preview"} — PKS ${mode.toUpperCase()}`;
+  const content = buildReport(mode, kind);
+  const pre = el("pre", { className: "text-[14px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words font-sans flex-1", textContent: content, style: "background:var(--bg-2)" });
+  openModal({
+    title,
+    body: el("div", { className: "flex flex-col flex-1 min-h-0", style: "height: 70vh" }, pre),
+    actions: [
+      { label: "Salin", primary: true, onClick: () => copyText(content, "Disalin") },
+      { label: "Tutup" }
+    ]
+  });
 }
 
 /* ============================================================
-   COPY
+   HISTORI
    ============================================================ */
-async function copyPesan(mode){
-  const txt = buildPesan(mode);
-  try { await navigator.clipboard.writeText(txt); toast("Pesan " + mode.toUpperCase() + " disalin"); }
-  catch(e){
-    const ta = document.createElement("textarea");
-    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); toast("Pesan " + mode.toUpperCase() + " disalin"); }
-    catch(err){ toast("Gagal salin"); }
-    document.body.removeChild(ta);
-  }
-}
-
-/* ============================================================
-   FULLSCREEN
-   ============================================================ */
-let fsMode = "th";
-function openFullscreen(mode){
-  fsMode = mode;
-  document.getElementById("fsTitle").textContent = "Preview PKS " + mode.toUpperCase();
-  const fsBox = document.getElementById("fsContent");
-  fsBox.textContent = buildPesan(mode);
-  fsBox.className = (mode === "sj" ? "bg-sky-50" : "bg-emerald-50") + " text-slate-800 text-[14px] leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words overflow-y-auto scroll-y font-sans flex-1";
-  document.getElementById("modalFS").classList.remove("hidden");
-}
-async function copyFS(){
-  const txt = document.getElementById("fsContent").textContent;
-  try { await navigator.clipboard.writeText(txt); toast("Disalin"); }
-  catch(e){
-    const ta = document.createElement("textarea");
-    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); toast("Disalin"); }
-    catch(err){ toast("Gagal salin"); }
-    document.body.removeChild(ta);
-  }
-}
-
-/* ============================================================
-   DARK MODE
-   ============================================================ */
-function toggleDark(){ state.dark = !state.dark; applyDark(); save(); }
-function applyDark(){
-  document.documentElement.classList.toggle("dark", state.dark);
-  document.getElementById("darkBtn").textContent = state.dark ? "Terang" : "Gelap";
-}
-
-/* ============================================================
-   MODAL HELPERS
-   ============================================================ */
-function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
-document.addEventListener("keydown", e => {
-  if(e.key === "Escape"){
-    ["modalWK","modalMandor","modalBulk","modalHistori","modalFS","modalConfirm"].forEach(closeModal);
-  }
-});
-
-/* ============================================================
-   SAVE / LOAD / HISTORI
-   ============================================================ */
-let saveIndTimer;
-function save(){
-  const tglEl = document.getElementById("tanggal");
-  const tgl = tglEl ? tglEl.value : (state.tanggal || getOffsetISO(0));
-  state.tanggal = tgl;
-  state.th.tanggal = tgl;
-  state.sj.tanggal = tgl;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-    const ind = document.getElementById("saveIndicator");
-    if(ind){
-      ind.textContent = "Menyimpan...";
-      clearTimeout(saveIndTimer);
-      saveIndTimer = setTimeout(() => {
-        const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-        ind.textContent = `Tersimpan (${now})`;
-      }, 350);
-    }
-  }
-  catch(e){ console.error("Save gagal:", e); toast("Penyimpanan penuh! Backup manual!"); }
-}
-
 function pushHistori(snapshot){
   try {
     let hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
@@ -1360,106 +1360,92 @@ function pushHistori(snapshot){
 }
 
 function openHistori(){
-  const box = document.getElementById("historiList");
   let hist = [];
-  try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch(e){}
+  try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch(_){}
   hist = hist.filter(h => h && h.at && isValidBackup(h.data || {}));
 
+  const body = el("div", { className: "space-y-2" });
   if(!hist.length){
-    box.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Belum ada histori backup.</p>`;
+    body.append(el("p", { className: "text-sm text-center py-6", style: "color:var(--fg-2)", textContent: "Belum ada histori backup." }));
   } else {
-    box.innerHTML = hist.map((h, i) => {
+    hist.forEach((h, i) => {
       const tgl = new Date(h.at).toLocaleString("id-ID", { dateStyle:"short", timeStyle:"short" });
       const thWk = (h.data?.th?.mandorList||[]).reduce((s,m)=>s+(m.wkList?.length||0),0);
       const sjWk = (h.data?.sj?.mandorList||[]).reduce((s,m)=>s+(m.wkList?.length||0),0);
-      return `
-        <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg p-2.5">
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-slate-700 dark:text-slate-200">${tgl}</p>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400">TH: ${thWk} WK • SJ: ${sjWk} WK</p>
-          </div>
-          <button onclick="restoreHistori(${i})" class="text-xs font-bold px-3 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 active:scale-95 transition">Muat</button>
-        </div>`;
-    }).join("");
+      const row = el("div", { className: "flex items-center gap-2 rounded-lg p-2.5 border", style: "background:var(--bg-2); border-color:var(--border)" });
+      row.append(
+        el("div", { className: "flex-1 min-w-0" },
+          el("p", { className: "text-xs font-bold", textContent: tgl, style: "color:var(--fg)" }),
+          el("p", { className: "text-[10px]", textContent: `TH: ${thWk} WK • SJ: ${sjWk} WK`, style: "color:var(--fg-2)" })
+        ),
+        el("button", { className: "text-xs font-bold px-3 py-2 bg-sky-500 text-white rounded-lg active:scale-95", textContent: "Muat", onclick: () => { closeModal(); restoreHistori(i); } })
+      );
+      body.append(row);
+    });
   }
-  document.getElementById("modalHistori").classList.remove("hidden");
+
+  openModal({
+    title: "Histori (5 terakhir)",
+    body,
+    actions: [{ label: "Tutup" }]
+  });
 }
 
-/* FIX #10: restore activeMode dari snapshot + applyModeUI */
 function restoreHistori(idx){
   let hist = [];
-  try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch(e){}
+  try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch(_){}
   hist = hist.filter(h => h && h.at && isValidBackup(h.data || {}));
   if(!hist[idx]) return;
-
   const data = clone(hist[idx].data || {});
   if(!isValidBackup(data)){ toast("Snapshot tidak valid"); return; }
   migrate(data);
-
-  askConfirm("Muat snapshot?",
-    `Snapshot ${new Date(hist[idx].at).toLocaleString("id-ID")}. Data saat ini akan diganti (bisa di-undo).`,
-    () => {
-      const snapshot = clone(state);
-      state.th = data.th;
-      state.sj = data.sj;
-      if(data.tanggal) state.tanggal = data.tanggal;
-      else if(data.th.tanggal) state.tanggal = data.th.tanggal;
-      state.th.tanggal = state.tanggal;
-      state.sj.tanggal = state.tanggal;
-      if(data.activeMode === "th" || data.activeMode === "sj") state.activeMode = data.activeMode;
-      
-      document.getElementById("tanggal").value = state.tanggal || "";
-      updateHariBox();
-      renderMode("th"); renderMode("sj"); generate(); save();
-      applyModeUI();
-      closeModal("modalHistori");
-      toast("Snapshot dimuat");
-      pushUndo("Snapshot dimuat", () => {
-        state = snapshot;
-        applyDark(); applyModeUI();
-        document.getElementById("tanggal").value = state.tanggal || "";
-        updateHariBox();
-        renderMode("th"); renderMode("sj"); generate(); save();
-      });
-    });
+  openModal({
+    title: "Muat snapshot?",
+    body: el("p", { className: "text-sm", style: "color:var(--fg-2)", textContent: `Snapshot ${new Date(hist[idx].at).toLocaleString("id-ID")}. Data saat ini akan diganti.` }),
+    actions: [
+      { label: "Batal" },
+      { label: "Muat", primary: true, onClick: () => {
+        const snapshot = clone(state);
+        state.th = data.th; state.sj = data.sj;
+        state.tanggal = data.tanggal || data.th.tanggal || getOffsetISO(0);
+        state.th.tanggal = state.tanggal; state.sj.tanggal = state.tanggal;
+        if(data.activeMode === "th" || data.activeMode === "sj") state.activeMode = data.activeMode;
+        document.getElementById("tanggal").value = state.tanggal;
+        updateHariBox(); renderMode("th"); renderMode("sj"); generate(); save(); applyModeUI();
+        closeModal(); toast("Snapshot dimuat");
+      }}
+    ]
+  });
 }
 
 /* ============================================================
-   RESET
+   RESET / EXPORT / IMPORT
    ============================================================ */
 function resetForm(){
-  askConfirm("Reset semua data?",
-    "Semua data TH & SJ akan dikembalikan ke data awal. Bisa di-undo 5 detik.",
-    () => {
-      pushHistori(clone(state));
-      const snapshot = clone(state);
-      const fresh = createDefaultData();
-      state = { dark: state.dark, activeMode: state.activeMode, tanggal: fresh.tanggal, th: fresh.th, sj: fresh.sj };
-      document.getElementById("tanggal").value = state.tanggal;
-      updateHariBox();
-      renderMode("th"); renderMode("sj"); generate(); save();
-      toast("Direset");
-      pushUndo("Reset data", () => {
-        state = snapshot;
-        applyDark(); applyModeUI();
-        document.getElementById("tanggal").value = state.tanggal || "";
-        updateHariBox();
-        renderMode("th"); renderMode("sj"); generate(); save();
-      });
-    }, true);
+  openModal({
+    title: "Reset semua data?",
+    body: el("p", { className: "text-sm", style: "color:var(--fg-2)", textContent: "Semua data TH & SJ akan dikembalikan ke data awal." }),
+    actions: [
+      { label: "Batal" },
+      { label: "Reset", primary: true, danger: true, onClick: () => {
+        pushHistori(clone(state));
+        const fresh = createDefaultData();
+        state = { dark: state.dark, activeMode: state.activeMode, tanggal: fresh.tanggal, th: fresh.th, sj: fresh.sj };
+        document.getElementById("tanggal").value = state.tanggal;
+        updateHariBox(); renderMode("th"); renderMode("sj"); generate(); save();
+        closeModal(); toast("Direset");
+      }}
+    ]
+  });
 }
 
-/* ============================================================
-   EXPORT / IMPORT
-   ============================================================ */
 function exportData(){
   pushHistori(clone(state));
-  const data = { _meta: { app: "pks-armada", version: 15, exportedAt: new Date().toISOString() }, state };
-  const json = JSON.stringify(data, null, 2);
-  const blob = new Blob([json], { type: "application/json" });
+  const data = { _meta: { app: "pks-armada", version: 16, exportedAt: new Date().toISOString() }, state };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const d = new Date();
-  const pad = n => String(n).padStart(2,"0");
+  const pad = n => String(n).padStart(2, "0");
   const stamp = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
   const a = document.createElement("a");
   a.href = url; a.download = `backup_pks_${stamp}.json`;
@@ -1471,14 +1457,13 @@ function exportData(){
 function isValidBackup(s){
   if(!s || typeof s !== "object") return false;
   if(!s.th || !s.sj) return false;
-  if(typeof s.th !== "object" || typeof s.sj !== "object") return false;
   const thOk = Array.isArray(s.th.mandorList) || Array.isArray(s.th.wkList);
   const sjOk = Array.isArray(s.sj.mandorList) || Array.isArray(s.sj.wkList);
   return thOk && sjOk;
 }
 
 function importData(event){
-  const file = event.target.files[0];
+  const file = event.target.files?.[0];
   if(!file) return;
   const reader = new FileReader();
   reader.onload = e => {
@@ -1486,30 +1471,25 @@ function importData(event){
       const parsed = JSON.parse(e.target.result);
       const newState = parsed.state || parsed;
       if(!isValidBackup(newState)){ toast("File tidak valid"); return; }
-      askConfirm("Import data?", "Data saat ini akan diganti (bisa di-undo).", () => {
-        const snapshot = clone(state);
-        pushHistori(clone(state));
-        const importState = clone(newState);
-        migrate(importState);
-        state = importState;
-        if(state.dark === undefined) state.dark = false;
-        if(!state.activeMode || (state.activeMode !== "th" && state.activeMode !== "sj")) state.activeMode = "th";
-        if(!state.tanggal) state.tanggal = state.th?.tanggal || getOffsetISO(0);
-        state.th.tanggal = state.tanggal;
-        state.sj.tanggal = state.tanggal;
-        
-        document.getElementById("tanggal").value = state.tanggal;
-        updateHariBox();
-        renderMode("th"); renderMode("sj"); generate(); save();
-        applyDark(); applyModeUI();
-        toast("Import berhasil");
-        pushUndo("Import data", () => {
-          state = snapshot;
-          applyDark(); applyModeUI();
-          document.getElementById("tanggal").value = state.tanggal;
-          updateHariBox();
-          renderMode("th"); renderMode("sj"); generate(); save();
-        });
+      openModal({
+        title: "Import data?",
+        body: el("p", { className: "text-sm", style: "color:var(--fg-2)", textContent: "Data saat ini akan diganti." }),
+        actions: [
+          { label: "Batal" },
+          { label: "Import", primary: true, onClick: () => {
+            pushHistori(clone(state));
+            const importState = clone(newState);
+            migrate(importState);
+            state = importState;
+            state.dark = !!state.dark;
+            state.activeMode = (state.activeMode === "sj") ? "sj" : "th";
+            state.tanggal = state.tanggal || state.th?.tanggal || getOffsetISO(0);
+            state.th.tanggal = state.tanggal; state.sj.tanggal = state.tanggal;
+            document.getElementById("tanggal").value = state.tanggal;
+            updateHariBox(); renderMode("th"); renderMode("sj"); generate(); save();
+            applyDark(); applyModeUI(); closeModal(); toast("Import berhasil");
+          }}
+        ]
       });
     } catch(err){ console.error(err); toast("File bukan JSON valid"); }
     finally { event.target.value = ""; }
@@ -1528,11 +1508,7 @@ function migrate(s){
         if(!w || !w.wk) return;
         const m = w.mandor || "(tanpa nama)";
         if(!byMandor[m]) byMandor[m] = [];
-        byMandor[m].push({
-          wk: String(w.wk),
-          libur: !!w.libur,
-          armada: (w.armada||[]).map(a => ({ nama: String(a?.nama || "") }))
-        });
+        byMandor[m].push({ wk: String(w.wk), libur: !!w.libur, armada: (w.armada||[]).map(a => ({ nama: String(a?.nama || ""), tandanMentah: String(a?.tandanMentah ?? ""), jumlahTandan: String(a?.jumlahTandan ?? ""), bongkar: a?.bongkar !== false })) });
       });
       d.mandorList = Object.keys(byMandor).map(nama => ({ nama, wkList: byMandor[nama] }));
       delete d.wkList;
@@ -1547,7 +1523,12 @@ function migrate(s){
         if(!w.wk) w.wk = "";
         if(w.libur === undefined) w.libur = false;
         if(!Array.isArray(w.armada)) w.armada = [];
-        w.armada = w.armada.map(a => ({ nama: String(a?.nama || "") }));
+        w.armada = w.armada.map(a => ({
+          nama: String(a?.nama || ""),
+          tandanMentah: String(a?.tandanMentah ?? ""),
+          jumlahTandan: String(a?.jumlahTandan ?? ""),
+          bongkar: a?.bongkar !== false
+        }));
       });
     });
   });
@@ -1561,23 +1542,64 @@ function load(){
     if(!isValidBackup(p)) return false;
     migrate(p);
     state = p;
-    if(state.dark === undefined) state.dark = false;
-    if(!state.activeMode || (state.activeMode !== "th" && state.activeMode !== "sj")) state.activeMode = "th";
-    if(!state.tanggal) state.tanggal = state.th?.tanggal || getOffsetISO(0);
-    state.th.tanggal = state.tanggal;
-    state.sj.tanggal = state.tanggal;
+    state.dark = !!state.dark;
+    state.activeMode = (state.activeMode === "sj") ? "sj" : "th";
+    state.tanggal = state.tanggal || state.th?.tanggal || getOffsetISO(0);
+    state.th.tanggal = state.tanggal; state.sj.tanggal = state.tanggal;
     return true;
-  } catch(e){
-    console.error("Load gagal:", e);
-    return false;
-  }
+  } catch(e){ console.error("Load gagal:", e); return false; }
+}
+
+let saveIndTimer;
+function save(){
+  const tglEl = document.getElementById("tanggal");
+  const tgl = tglEl ? tglEl.value : (state.tanggal || getOffsetISO(0));
+  state.tanggal = tgl; state.th.tanggal = tgl; state.sj.tanggal = tgl;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    const ind = document.getElementById("saveIndicator");
+    if(ind){
+      ind.textContent = "Menyimpan...";
+      clearTimeout(saveIndTimer);
+      saveIndTimer = setTimeout(() => {
+        const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        ind.textContent = `Tersimpan (${now})`;
+      }, 350);
+    }
+  } catch(e){ console.error("Save gagal:", e); toast("Penyimpanan penuh! Backup manual!"); }
 }
 
 /* ============================================================
-   INISIALISASI APLIKASI
+   DARK MODE
+   ============================================================ */
+function toggleDark(){ state.dark = !state.dark; applyDark(); save(); }
+function applyDark(){
+  document.documentElement.classList.toggle("dark", !!state.dark);
+  const btn = document.getElementById("darkBtn");
+  if(btn) btn.textContent = state.dark ? "Terang" : "Gelap";
+}
+
+/* ============================================================
+   ESC
+   ============================================================ */
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); });
+
+/* ============================================================
+   INIT (PATCH: fallback jika state kosong total)
    ============================================================ */
 (function init(){
-  load();
+  const loaded = load();
+
+  const thCount = (state.th?.mandorList || []).length;
+  const sjCount = (state.sj?.mandorList || []).length;
+  if(loaded && thCount === 0 && sjCount === 0){
+    console.warn("State kosong total, fallback ke data default");
+    const fresh = createDefaultData();
+    state = { dark: state.dark, activeMode: state.activeMode, tanggal: fresh.tanggal, th: fresh.th, sj: fresh.sj };
+    save();
+    setTimeout(() => toast("Data kosong — dimuat data contoh"), 500);
+  }
+
   applyDark();
   applyModeUI();
   document.getElementById("tanggal").value = state.tanggal || getOffsetISO(0);
