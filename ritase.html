@@ -51,7 +51,7 @@
   .dark pre { background: var(--bg-2) !important; color: var(--fg) !important; }
 
   .scroll-top-btn {
-    position: fixed; bottom: 118px; right: 14px; width: 38px; height: 38px; border-radius: 50%;
+    position: fixed; bottom: 132px; right: 14px; width: 40px; height: 40px; border-radius: 50%;
     background: var(--bg); box-shadow: 0 4px 14px rgba(0,0,0,.16); border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: center;
     z-index: 35; opacity: 0; pointer-events: none; transition: all .2s; color: var(--th); font-size: 16px; font-weight: bold;
@@ -68,7 +68,7 @@
     border-top: 1px solid var(--border);
   }
   .sticky-bar { bottom: 0; background: color-mix(in srgb, var(--bg) 96%, transparent); box-shadow: 0 -4px 16px rgba(0,0,0,.08); z-index: 30; }
-  .quick-bar { bottom: calc(50px + env(safe-area-inset-bottom, 0px)); z-index: 29; background: color-mix(in srgb, var(--bg) 97%, transparent); }
+  .quick-bar { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); z-index: 29; background: color-mix(in srgb, var(--bg) 97%, transparent); }
   @media (min-width: 1024px) { .sticky-bar, .quick-bar { display: none; } .panel-mode { display: block !important; } }
   @media (max-width: 1023px) { .panel-mode { display: none; } .panel-mode.active { display: block; } }
 
@@ -98,12 +98,20 @@
   .badge-persen-sj { background: #0284c7; color: #fff; }
   .dark .badge-persen-sj { background: #075985; }
 
-  .bongkar-chk { width: 17px; height: 17px; accent-color: #059669; cursor: pointer; }
+  .bongkar-chk { width: 19px; height: 19px; accent-color: #059669; cursor: pointer; }
   .no-select { user-select: none; -webkit-user-select: none; }
   .sopir-box:focus-within { border-color: #10b981 !important; }
   .rep-tab { padding: 4px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; transition: all .15s; }
   .rep-tab.active-th { background: #047857; color: #fff; }
   .rep-tab.active-sj { background: #0284c7; color: #fff; }
+
+  /* Layar sempit: rapatkan input Mentah/Jumlah agar 1 baris tetap lega */
+  @media (max-width: 380px) {
+    .sopir-box { gap: 3px !important; padding: 3px !important; }
+    .sopir-box input[data-field="tandanMentah"],
+    .sopir-box input[data-field="jumlahTandan"] { width: 2.25rem !important; }
+    .sopir-box input[data-field="nama"] { min-width: 0; }
+  }
 </style>
 </head>
 <body class="min-h-screen">
@@ -141,7 +149,7 @@
   </div>
 </header>
 
-<main class="max-w-7xl mx-auto p-2 sm:p-3 pb-32 lg:pb-6">
+<main class="max-w-7xl mx-auto p-2 sm:p-3 pb-[calc(136px+env(safe-area-inset-bottom,0px))] lg:pb-6">
 
   <!-- Baris Tanggal & Pencarian -->
   <div class="card rounded-xl shadow-sm p-2 mb-2 border">
@@ -154,7 +162,7 @@
       </div>
       <div class="relative flex-1 flex items-center">
         <input id="searchInput" type="text" placeholder="Cari mandor, no. WK, atau sopir..." oninput="onSearchChange(this.value)" class="w-full pl-2.5 pr-7 py-1 rounded-lg border text-xs sm:text-sm" style="border-color: var(--border-2)">
-        <button type="button" id="clearSearchBtn" onclick="clearSearch()" aria-label="Hapus pencarian" class="hidden absolute right-1 w-6 h-6 rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold">✕</button>
+        <button type="button" id="clearSearchBtn" onclick="clearSearch()" aria-label="Hapus pencarian" class="hidden absolute right-1 w-7 h-7 rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-xs font-bold">✕</button>
       </div>
     </div>
   </div>
@@ -238,9 +246,9 @@
 <!-- Quick Action Bar Mobile -->
 <div class="quick-bar px-2 py-1">
   <div class="max-w-md mx-auto flex items-center gap-1">
-    <button type="button" onclick="openSheet('armada')" class="flex-1 py-1 rounded-md text-[11px] font-semibold active:scale-95 border" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">🚚 Rekap Armada</button>
-    <button type="button" onclick="openSheet('persen')" class="flex-1 py-1 rounded-md text-[11px] font-semibold active:scale-95 border" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">% Persentase</button>
-    <button type="button" onclick="openSheet('pesan')" class="flex-1 py-1 rounded-md text-[11px] font-semibold active:scale-95 border" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">💬 Pesan</button>
+    <button type="button" onclick="openSheet('armada')" class="flex-1 h-9 rounded-lg text-[11px] font-semibold active:scale-95 border flex items-center justify-center" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">🚚 Rekap Armada</button>
+    <button type="button" onclick="openSheet('persen')" class="flex-1 h-9 rounded-lg text-[11px] font-semibold active:scale-95 border flex items-center justify-center" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">% Persentase</button>
+    <button type="button" onclick="openSheet('pesan')" class="flex-1 h-9 rounded-lg text-[11px] font-semibold active:scale-95 border flex items-center justify-center" style="background: var(--bg); border-color: var(--border-2); color: var(--fg)">💬 Pesan</button>
   </div>
 </div>
 
@@ -261,16 +269,16 @@
 <div id="modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center" onclick="if(event.target.id==='modal')closeModal()">
   <div class="rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[88vh] flex flex-col shadow-2xl sheet-anim sm:modal-anim safe-b" style="background: var(--bg)" onclick="event.stopPropagation()">
     <div class="w-10 h-1 rounded-full mx-auto mt-2 sm:hidden no-select" style="background: var(--border-2)"></div>
-    <div class="px-3.5 py-2 flex items-center justify-between border-b divider">
+    <div class="px-3.5 py-2 flex items-center justify-between border-b divider shrink-0">
       <h3 id="modalTitle" class="text-sm sm:text-base font-bold" style="color: var(--fg)">Modal</h3>
       <button type="button" onclick="closeModal()" aria-label="Tutup modal" class="w-8 h-8 rounded-lg text-lg font-bold flex items-center justify-center" style="color: var(--fg-2)">✕</button>
     </div>
-    <div id="modalBody" class="p-3 overflow-y-auto flex-1 scroll-y"></div>
-    <div id="modalActions" class="p-2 border-t divider flex gap-2"></div>
+    <div id="modalBody" class="p-3 overflow-y-auto flex-1 min-h-0 scroll-y"></div>
+    <div id="modalActions" class="p-2 border-t divider flex gap-2 shrink-0"></div>
   </div>
 </div>
 
-<div id="toast" class="fixed left-1/2 -translate-x-1/2 text-xs sm:text-sm px-3.5 py-2 rounded-full opacity-0 pointer-events-none transition-opacity z-[60] shadow-lg flex items-center gap-2 max-w-[92vw]" style="bottom: 112px; background: #1e293b; color: #fff">
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 text-xs sm:text-sm px-3.5 py-2 rounded-full opacity-0 pointer-events-none transition-opacity z-[60] shadow-lg flex items-center gap-2 max-w-[92vw]" style="bottom: 124px; background: #1e293b; color: #fff">
   <span id="toastMsg" class="truncate"></span>
   <button type="button" id="toastUndoBtn" class="hidden text-xs font-bold underline text-emerald-300 pointer-events-auto shrink-0">Undo</button>
 </div>
@@ -283,7 +291,8 @@ const SUBTITLE = { th: "Telaga Hikmah", sj: "Selapan Jaya" };
 const PKS_LABEL = { th: "PKS TH — Telaga Hikmah", sj: "PKS SJ — Selapan Jaya" };
 const REPORT_KIND = { pesan: "Pesan", armada: "Rekap Armada", persen: "Rekap Persentase" };
 
-let searchQuery = "", mandorNamaTimer = null, genTimer = null, toastTimeout, saveIndTimer, undoCallback = null;
+let searchQuery = "", mandorNamaTimer = null, genTimer = null, sopirAcTimer = null;
+let toastTimeout, saveIndTimer, undoCallback = null;
 let wkTargetMode = "th", mandorTargetMode = "th";
 const desktopRepTab = { th: "pesan", sj: "pesan" };
 
@@ -387,6 +396,10 @@ function updateSopirAutocomplete(){
   try { localStorage.setItem(SOPIR_HIST_KEY, JSON.stringify(sorted.slice(0, 200))); } catch(_){}
   const dl = document.getElementById("sopirHistoryList");
   if (dl) dl.innerHTML = sorted.map(n => `<option value="${esc(n)}"></option>`).join("");
+}
+function scheduleSopirAutocomplete(){
+  clearTimeout(sopirAcTimer);
+  sopirAcTimer = setTimeout(updateSopirAutocomplete, 500);
 }
 
 function parseISODate(iso){
@@ -503,7 +516,7 @@ function renderMode(mode){
         type: "button",
         title: isCollapsed ? "Buka daftar WK" : "Lipat daftar WK",
         ariaLabel: isCollapsed ? "Buka daftar WK" : "Lipat daftar WK",
-        className: "w-5 h-6 flex items-center justify-center text-xs font-bold text-violet-600 dark:text-violet-300 shrink-0",
+        className: "w-7 h-7 flex items-center justify-center text-xs font-bold text-violet-600 dark:text-violet-300 shrink-0 rounded active:scale-90",
         textContent: isCollapsed ? "▸" : "▾",
         onclick: () => toggleMandorCollapse(mode, mi)
       }),
@@ -518,11 +531,11 @@ function renderMode(mode){
       el("button", {
         type: "button", id: `addWkBtn_${mode}_${mi}`,
         title: `Tambah WK untuk ${m.nama || "mandor"}`,
-        className: "text-[10px] bg-violet-600 hover:bg-violet-700 text-white px-2 py-0.5 rounded-full whitespace-nowrap no-select font-semibold shrink-0 active:scale-95",
+        className: "text-[10px] bg-violet-600 hover:bg-violet-700 text-white px-2 py-1 rounded-full whitespace-nowrap no-select font-semibold shrink-0 active:scale-95",
         textContent: "+ WK",
         onclick: () => openTambahWK(mode, mi)
       }),
-      el("button", { type: "button", title: "Hapus mandor", ariaLabel: "Hapus mandor", className: "w-6 h-6 flex items-center justify-center text-red-500 rounded active:scale-90 text-xs font-bold shrink-0", textContent: "✕", onclick: () => hapusMandor(mode, mi) })
+      el("button", { type: "button", title: "Hapus mandor", ariaLabel: "Hapus mandor", className: "w-7 h-7 flex items-center justify-center text-red-500 rounded active:scale-90 text-xs font-bold shrink-0", textContent: "✕", onclick: () => hapusMandor(mode, mi) })
     );
     card.append(head);
 
@@ -572,70 +585,70 @@ function buildWKCard(mode, m, w, mi, wi){
     !w.libur ? el("span", { className: `text-[10px] badge-persen-${mode} font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap`, textContent: persenTxt }) : null,
     !w.libur && w.armada.length ? el("span", { dataset: { wkMini: `${mode}-${mi}-${wi}` }, className: "text-[10px] muted", textContent: `• ${fmtNum(ring.totalMentah)}/${fmtNum(ring.totalJumlah)} • Bongkar ${ring.bongkar}` }) : null,
     el("span", { className: "flex-1" }),
-    el("label", { className: "flex items-center gap-1 text-[11px] font-bold px-1.5 py-0.5 rounded-md cursor-pointer select-none active:scale-95 border", style: "color:#b45309;border-color:#fcd34d;background:var(--bg)" },
+    el("label", { className: "flex items-center gap-1 text-[11px] font-bold px-1.5 py-1 rounded-md cursor-pointer select-none active:scale-95 border", style: "color:#b45309;border-color:#fcd34d;background:var(--bg)" },
       el("input", { type: "checkbox", checked: w.libur, className: "accent-amber-500", onchange: e => toggleLibur(mode, mi, wi, e.target.checked) }),
       el("span", { className: "no-select", textContent: "Libur" })
     ),
-    el("button", { type: "button", ariaLabel: `Hapus WK ${w.wk}`, className: "w-6 h-6 flex items-center justify-center text-red-500 rounded active:scale-90 text-xs font-bold", textContent: "✕", onclick: () => hapusWK(mode, mi, wi) })
+    el("button", { type: "button", ariaLabel: `Hapus WK ${w.wk}`, className: "w-7 h-7 flex items-center justify-center text-red-500 rounded active:scale-90 text-xs font-bold", textContent: "✕", onclick: () => hapusWK(mode, mi, wi) })
   ));
 
   if (!w.libur) {
     if (w.armada.length) {
-      const listBox = el("div", { className: "mt-1 space-y-1" });
+      const listBox = el("div", { className: "mt-1 space-y-1.5" });
       w.armada.forEach((a, ai) => {
-        listBox.append(el("div", { className: "sopir-box border rounded-lg p-1 space-y-1", style: "border-color:var(--border);background:var(--bg-2)" },
-          el("div", { className: "flex items-center gap-1" },
+        /* ── BARIS SOPIR: 1 baris = checkbox bongkar + nama sopir + M + J + hapus ── */
+        listBox.append(el("div", { className: "sopir-box border rounded-lg p-1 flex items-center gap-1.5", style: "border-color:var(--border);background:var(--bg-2)" },
+          el("input", {
+            type: "checkbox", checked: a.bongkar !== false,
+            className: "bongkar-chk shrink-0", title: "Centang jika bongkar",
+            ariaLabel: "Bongkar",
+            onchange: e => setBongkar(mode, mi, wi, ai, e.target.checked)
+          }),
+          el("input", {
+            value: a.nama, placeholder: `Sopir #${ai + 1}`, list: "sopirHistoryList",
+            dataset: { mode, mi, wi, ai, field: "nama" },
+            className: "flex-1 min-w-0 px-1.5 py-1 text-sm rounded border",
+            style: "border-color:var(--border);background:var(--bg)",
+            oninput: e => setArmada(mode, mi, wi, ai, "nama", e.target.value),
+            onkeydown: e => handleSopirKeydown(e, mode, mi, wi, ai)
+          }),
+          el("label", { className: "flex items-center gap-1 px-1.5 py-1 rounded border text-[11px] shrink-0", style: "border-color:#fcd34d;background:var(--amber-soft)", title: "Tandan Mentah" },
+            el("span", { className: "font-semibold no-select", style: "color:#b45309", textContent: "M" }),
             el("input", {
-              type: "checkbox", checked: a.bongkar !== false,
-              className: "bongkar-chk shrink-0", title: "Centang jika bongkar",
-              onchange: e => setBongkar(mode, mi, wi, ai, e.target.checked)
-            }),
-            el("input", {
-              value: a.nama, placeholder: `Sopir #${ai + 1}`, list: "sopirHistoryList",
-              dataset: { mode, mi, wi, ai, field: "nama" },
-              className: "flex-1 min-w-0 px-1.5 text-sm rounded border",
-              style: "border-color:var(--border);background:var(--bg)",
-              oninput: e => setArmada(mode, mi, wi, ai, "nama", e.target.value),
-              onkeydown: e => handleSopirKeydown(e, mode, mi, wi, ai)
-            }),
-            el("button", {
-              type: "button", ariaLabel: "Hapus sopir",
-              className: "w-6 h-6 flex items-center justify-center text-red-400 rounded active:scale-90 shrink-0 text-xs font-bold",
-              textContent: "✕", onclick: () => hapusArmada(mode, mi, wi, ai)
+              type: "number", min: "0", step: "any", inputmode: "decimal",
+              value: a.tandanMentah ?? "", placeholder: "0",
+              dataset: { mode, mi, wi, ai, field: "tandanMentah" },
+              className: "w-11 text-right font-semibold bg-transparent text-xs",
+              ariaLabel: "Tandan Mentah",
+              oninput: e => setArmada(mode, mi, wi, ai, "tandanMentah", e.target.value),
+              onfocus: e => e.target.select()
             })
           ),
-          el("div", { className: "grid grid-cols-2 gap-1 pl-5" },
-            el("label", { className: "flex items-center justify-between gap-1 px-1.5 rounded border text-[11px]", style: "border-color:#fcd34d;background:var(--amber-soft)" },
-              el("span", { className: "font-semibold shrink-0", style: "color:#b45309", textContent: "Mentah" }),
-              el("input", {
-                type: "number", min: "0", step: "any", inputmode: "decimal",
-                value: a.tandanMentah ?? "", placeholder: "0",
-                dataset: { mode, mi, wi, ai, field: "tandanMentah" },
-                className: "w-16 text-right font-semibold bg-transparent text-xs",
-                oninput: e => setArmada(mode, mi, wi, ai, "tandanMentah", e.target.value),
-                onfocus: e => e.target.select()
-              })
-            ),
-            el("label", { className: "flex items-center justify-between gap-1 px-1.5 rounded border text-[11px]", style: "border-color:#7dd3fc;background:var(--sj-soft)" },
-              el("span", { className: "font-semibold shrink-0", style: "color:var(--sj)", textContent: "Jumlah" }),
-              el("input", {
-                type: "number", min: "0", step: "any", inputmode: "decimal",
-                value: a.jumlahTandan ?? "", placeholder: "0",
-                dataset: { mode, mi, wi, ai, field: "jumlahTandan" },
-                className: "w-16 text-right font-semibold bg-transparent text-xs",
-                oninput: e => setArmada(mode, mi, wi, ai, "jumlahTandan", e.target.value),
-                onfocus: e => e.target.select()
-              })
-            )
-          )
+          el("label", { className: "flex items-center gap-1 px-1.5 py-1 rounded border text-[11px] shrink-0", style: "border-color:#7dd3fc;background:var(--sj-soft)", title: "Jumlah Tandan" },
+            el("span", { className: "font-semibold no-select", style: "color:var(--sj)", textContent: "J" }),
+            el("input", {
+              type: "number", min: "0", step: "any", inputmode: "decimal",
+              value: a.jumlahTandan ?? "", placeholder: "0",
+              dataset: { mode, mi, wi, ai, field: "jumlahTandan" },
+              className: "w-11 text-right font-semibold bg-transparent text-xs",
+              ariaLabel: "Jumlah Tandan",
+              oninput: e => setArmada(mode, mi, wi, ai, "jumlahTandan", e.target.value),
+              onfocus: e => e.target.select()
+            })
+          ),
+          el("button", {
+            type: "button", ariaLabel: "Hapus sopir", title: "Hapus sopir",
+            className: "w-8 h-8 flex items-center justify-center text-red-400 rounded-lg active:scale-90 shrink-0 text-sm font-bold",
+            textContent: "✕", onclick: () => hapusArmada(mode, mi, wi, ai)
+          })
         ));
       });
       card.append(listBox);
     }
 
-    card.append(el("div", { className: "mt-1 flex items-center gap-1" },
-      el("button", { type: "button", className: "text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900 px-2 py-0.5 rounded active:scale-95", textContent: "+ Sopir", onclick: () => tambahArmada(mode, mi, wi) }),
-      el("button", { type: "button", className: "text-[11px] font-semibold px-2 py-0.5 rounded active:scale-95", textContent: "Tempel Daftar", style: "background:var(--bg-3);color:var(--fg-2)", onclick: () => openBulkSopir(mode, mi, wi) })
+    card.append(el("div", { className: "mt-1.5 flex items-center gap-1.5" },
+      el("button", { type: "button", className: "text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900 px-2.5 h-7 rounded active:scale-95 flex items-center", textContent: "+ Sopir", onclick: () => tambahArmada(mode, mi, wi) }),
+      el("button", { type: "button", className: "text-[11px] font-semibold px-2.5 h-7 rounded active:scale-95 flex items-center", textContent: "Tempel Daftar", style: "background:var(--bg-3);color:var(--fg-2)", onclick: () => openBulkSopir(mode, mi, wi) })
     ));
   }
   return card;
@@ -680,8 +693,12 @@ function handleSopirKeydown(e, mode, mi, wi, ai){
 }
 
 function commitChange(msg, undoFn){
-  save(); renderMode("th"); renderMode("sj"); generate();
-  if (msg) toast(msg, undoFn ? () => { undoFn(); save(); renderMode("th"); renderMode("sj"); generate(); } : null);
+  preserveFocus(() => {
+    save(); renderMode("th"); renderMode("sj"); generate(); updateSopirAutocomplete();
+  });
+  if (msg) toast(msg, undoFn ? () => {
+    undoFn(); save(); renderMode("th"); renderMode("sj"); generate(); updateSopirAutocomplete();
+  } : null);
 }
 
 function setMandorNama(mode, mi, val){
@@ -759,7 +776,7 @@ function scheduleGen(mode, mi, wi){
   save();
   if (mode !== undefined && mi !== undefined && wi !== undefined) refreshWKCard(mode, mi, wi);
   clearTimeout(genTimer);
-  genTimer = setTimeout(generate, 200);
+  genTimer = setTimeout(() => { generate(); scheduleSopirAutocomplete(); }, 200);
 }
 
 function setArmada(mode, mi, wi, ai, field, val){
@@ -842,7 +859,7 @@ function openBulkSopir(mode, mi, wi){
           if (existing.has(key)) { skipped++; return; }
           wk.armada.push(A(nama)); existing.add(key); added++;
         });
-        save(); renderMode(mode); generate(); closeModal();
+        save(); renderMode(mode); generate(); updateSopirAutocomplete(); closeModal();
         toast(added === 0 ? `Semua ${skipped} nama sudah ada` : (skipped > 0 ? `${added} ditambahkan, ${skipped} duplikat dilewati` : `${added} sopir ditambahkan ke WK ${wk.wk}`));
       }}
     ]
@@ -861,7 +878,7 @@ function openModal({ title, body, actions = [] }){
   acts.innerHTML = "";
   actions.forEach(a => acts.append(el("button", {
     type: "button",
-    className: "flex-1 py-2 rounded-xl font-bold text-sm active:scale-[0.98]",
+    className: "flex-1 py-2.5 rounded-xl font-bold text-sm active:scale-[0.98]",
     textContent: a.label || "OK",
     style: a.primary ? (a.danger ? "background:#ef4444;color:#fff" : "background:#10b981;color:#fff") : "background:var(--bg-3);color:var(--fg)",
     onclick: a.onClick || closeModal
@@ -901,7 +918,7 @@ function openTambahWK(mode, mandorIdx){
   const quickBtns = [];
   for (let i = 1; i <= 80 && quickBtns.length < 16; i++) {
     const s = String(i);
-    if (!used.has(s)) quickBtns.push(el("button", { type: "button", className: "text-xs py-1 rounded font-bold active:scale-95", textContent: s, style: "background:var(--th-soft);color:var(--th)", onclick: () => { inp.value = s; } }));
+    if (!used.has(s)) quickBtns.push(el("button", { type: "button", className: "text-xs py-1.5 rounded font-bold active:scale-95", textContent: s, style: "background:var(--th-soft);color:var(--th)", onclick: () => { inp.value = s; } }));
   }
 
   openModal({
@@ -1012,7 +1029,6 @@ function generate(){
     if (out) out.textContent = buildReport(mode, desktopRepTab[mode] || "pesan");
   });
   updateStats();
-  updateSopirAutocomplete();
 }
 
 function openSheet(kind){
@@ -1042,8 +1058,8 @@ function openFullscreen(mode, kind){
   const content = buildReport(mode, kind);
   openModal({
     title: `${REPORT_KIND[kind] || "Preview"} — PKS ${mode.toUpperCase()}`,
-    body: el("div", { className: "flex flex-col flex-1 min-h-0", style: "height:68vh" },
-      el("pre", { className: "text-[13px] leading-relaxed p-2.5 rounded-lg whitespace-pre-wrap break-words font-sans flex-1", textContent: content, style: "background:var(--bg-2)" })
+    body: el("div", { className: "flex flex-col flex-1 min-h-0", style: "height:68vh; height:68dvh" },
+      el("pre", { className: "text-[13px] leading-relaxed p-2.5 rounded-lg whitespace-pre-wrap break-words font-sans flex-1 overflow-y-auto scroll-y", textContent: content, style: "background:var(--bg-2)" })
     ),
     actions: [{ label: "Salin", primary: true, onClick: () => copyText(content, "Disalin") }, { label: "Tutup" }]
   });
@@ -1075,7 +1091,7 @@ function openHistori(){
           el("p", { className: "text-xs font-bold", textContent: tgl, style: "color:var(--fg)" }),
           el("p", { className: "text-[10px]", textContent: `TH: ${wkCnt("th")} WK • SJ: ${wkCnt("sj")} WK`, style: "color:var(--fg-2)" })
         ),
-        el("button", { type: "button", className: "text-xs font-bold px-2.5 py-1 bg-sky-500 text-white rounded-lg active:scale-95", textContent: "Muat", onclick: () => { closeModal(); restoreHistori(i); } })
+        el("button", { type: "button", className: "text-xs font-bold px-3 py-1.5 bg-sky-500 text-white rounded-lg active:scale-95", textContent: "Muat", onclick: () => { closeModal(); restoreHistori(i); } })
       ));
     });
   }
@@ -1105,7 +1121,7 @@ function restoreHistori(idx){
 
 function applyStateToUI(){
   document.getElementById("tanggal").value = state.tanggal || getOffsetISO(0);
-  updateHariBox(); renderMode("th"); renderMode("sj"); generate(); save(); applyDark(); applyModeUI();
+  updateHariBox(); renderMode("th"); renderMode("sj"); generate(); updateSopirAutocomplete(); save(); applyDark(); applyModeUI();
 }
 
 function resetForm(){
