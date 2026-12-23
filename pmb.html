@@ -3,62 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekap Mutu Buah Sawit — Kavling &amp; TPH (Fix)</title>
+  <title>Rekap Mutu Buah Sawit — Validasi & Ekspor PDF/CSV</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- jsPDF & AutoTable untuk Ekspor PDF langsung -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
-    .table-container { position: relative; isolation: isolate; }
-    .sticky-header { position: sticky; top: 0; z-index: 50; }
-    .sticky-header th { position: sticky; top: 0; z-index: 50; background: #f9fafb !important; }
-    .sticky-header tr:nth-child(1) th { top: 0; z-index: 55; }
-    .sticky-header tr:nth-child(2) th { top: 34px; z-index: 50; }
+    .sticky-header th { position: sticky; top: 0; z-index: 30; }
+    .sticky-footer td { position: sticky; bottom: 0; z-index: 25; background: #f8fafc; box-shadow: 0 -2px 6px -2px rgba(0,0,0,.08); }
     .sticky-col-1 { position: sticky; left: 0; background: #fff; z-index: 20; width: 82px; min-width: 82px; }
     .sticky-col-2 { position: sticky; left: 82px; background: #fff; z-index: 20; width: 90px; min-width: 90px; }
     .sticky-col-3 { position: sticky; left: 172px; background: #fff; z-index: 20; width: 72px; min-width: 72px; box-shadow: 3px 0 6px -3px rgba(0,0,0,.1); }
-    .sticky-header .sticky-col-1, .sticky-header .sticky-col-2, .sticky-header .sticky-col-3 { z-index: 60 !important; background: #f1f5f9 !important; }
-    .sticky-footer td { position: sticky; bottom: 0; z-index: 25; background: #f8fafc; box-shadow: 0 -2px 6px -2px rgba(0,0,0,.08); }
+    th.sticky-col-1, th.sticky-col-2, th.sticky-col-3 { background: #f9fafb; z-index: 40; }
+    tfoot .sticky-col-1, tfoot .sticky-col-2, tfoot .sticky-col-3 { background: #f1f5f9; z-index: 35; }
 
-    .cell-input { width: 100%; padding: 0.45rem 0.3rem; font-size: 0.75rem; text-align: center; border: 1px solid transparent; background: transparent; border-radius: 0.35rem; transition: all .12s ease; }
+    .cell-input {
+      width: 100%;
+      padding: 0.45rem 0.3rem;
+      font-size: 0.75rem;
+      text-align: center;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 0.35rem;
+      transition: all .12s ease;
+    }
     .cell-input:hover:not([readonly]) { background: #f1f5f9; }
-    .cell-input:focus:not([readonly]) { background: #fff; border-color: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,.22); outline: none; }
-    .cell-input[readonly] { background: #f0fdf4; color: #047857; font-weight: 600; cursor: default; }
-    .cell-input.is-error { background: #fef2f2 !important; color: #b91c1c !important; border-color: #f87171 !important; font-weight: 700; }
-    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .cell-input:focus:not([readonly]) {
+      background: #fff;
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16,185,129,.22);
+      outline: none;
+    }
+    .cell-input[readonly] {
+      background: #f0fdf4;
+      color: #047857;
+      font-weight: 600;
+      cursor: default;
+    }
+    .cell-input.is-error {
+      background: #fef2f2 !important;
+      color: #b91c1c !important;
+      border-color: #f87171 !important;
+      font-weight: 700;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type=number] { -moz-appearance: textfield; }
 
     @keyframes slideUp { from { opacity:0; transform: translate(-50%, 12px);} to {opacity:1; transform: translate(-50%, 0);} }
     .toast-anim { animation: slideUp .22s ease-out; }
-    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-    .modal-fade { animation: fadeIn .2s ease-out; }
-    @keyframes slideUpModal { from { transform: translateY(24px); opacity:0; } to { transform: translateY(0); opacity:1; } }
-    .modal-slide { animation: slideUpModal .25s ease-out; }
+
     .overflow-x-auto::-webkit-scrollbar { height: 7px; width: 7px; }
     .overflow-x-auto::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
     .overflow-x-auto::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
     .overflow-x-auto::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+    .fab {
+      position: fixed;
+      right: 1rem;
+      bottom: 1.25rem;
+      z-index: 60;
+      box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.5), 0 8px 10px -6px rgba(5, 150, 105, 0.3);
+    }
+    @media (min-width: 768px) { .fab { display: none; } }
     .card-body-collapsed { display: none; }
     .rotate-180 { transform: rotate(180deg); }
-
-    /* Bar aksi bawah (sticky) */
-    .bottom-action-bar {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 55;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(6px);
-      border-top: 1px solid #e2e8f0;
-      box-shadow: 0 -4px 16px -6px rgba(0,0,0,.08);
-      padding: 0.6rem 0.75rem;
-      padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
-    }
-    .kav-row-header td { background: #ecfdf5 !important; font-weight: 700; color: #065f46; }
-    .kav-row-header .sticky-col-1 { background: #ecfdf5 !important; }
   </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800 antialiased pb-28 md:pb-24">
+<body class="bg-slate-50 min-h-screen text-slate-800 antialiased pb-24 md:pb-8">
 
   <!-- TOP BAR -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 shadow-sm">
@@ -69,14 +82,20 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm md:text-base font-bold text-slate-900 leading-tight truncate">Rekap Mutu Buah Sawit</h1>
-          <p class="text-[10px] md:text-[11px] text-slate-500 truncate">Kavling → TPH · Validasi &amp; Ekspor</p>
+          <p class="text-[10px] md:text-[11px] text-slate-500 truncate">Validasi hitung &amp; ekspor PDF/CSV</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- PREVIEW di pojok kanan (gantikan export) -->
-        <button type="button" id="previewTopBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition" title="Preview seluruh data">
-          <i class="fas fa-eye text-emerald-600"></i>
-          <span class="hidden sm:inline">Preview</span>
+        <button type="button" id="exportPdfBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition" title="Ekspor Rekap & Tabel PDF">
+          <i class="fas fa-file-pdf text-red-600"></i>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+        <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition" title="Ekspor Rekap & Tabel CSV">
+          <i class="fas fa-file-csv text-emerald-600"></i>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button type="button" id="addRowDesktopBtn" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-200 transition active:scale-95">
+          <i class="fas fa-plus"></i> Tambah Baris
         </button>
       </div>
     </div>
@@ -101,17 +120,17 @@
           <label for="searchInput" class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1">
             <i class="fas fa-search mr-1 text-slate-400"></i> Cari Kav / Kelompok / TPH
           </label>
-          <input type="text" id="searchInput" placeholder="Ketik untuk memfilter..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none">
+          <input type="text" id="searchInput" placeholder="Ketik untuk memfilter baris..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none">
         </div>
         <div class="sm:col-span-5 flex flex-wrap items-center gap-1.5 sm:justify-end">
           <button type="button" id="toggleAllMobileBtn" class="md:hidden inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">
-            <i class="fas fa-compress-alt text-slate-500"></i> Tutup
+            <i class="fas fa-compress-alt text-slate-500"></i> Tutup Semua
           </button>
           <button type="button" id="backupJsonBtn" class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700" title="Cadangkan data ke file JSON">
-            <i class="fas fa-download text-sky-600"></i> 
+            <i class="fas fa-download text-sky-600"></i> Backup
           </button>
           <label class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer" title="Pulihkan data dari file JSON">
-            <i class="fas fa-upload text-amber-600"></i> 
+            <i class="fas fa-upload text-amber-600"></i> Restore
             <input type="file" id="restoreJsonInput" accept="application/json" class="hidden">
           </label>
           <button type="button" id="resetAllBtn" class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600" title="Hapus semua data">
@@ -119,6 +138,8 @@
           </button>
         </div>
       </div>
+
+      <!-- Alert validasi global -->
       <div id="validationBanner" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-xs flex items-center gap-2">
         <i class="fas fa-exclamation-triangle text-red-500 shrink-0"></i>
         <span id="validationMsg">Terdapat baris dengan MTH + BSK + L.MSK melebihi Jumlah TDN.</span>
@@ -131,7 +152,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
       <div class="bg-white rounded-xl sm:rounded-2xl p-3 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <p class="text-[10px] font-medium text-slate-500 uppercase tracking-wide">Kavling / TPH</p>
+          <p class="text-[10px] font-medium text-slate-500 uppercase tracking-wide">Baris</p>
           <i class="fas fa-list text-slate-300 text-[10px]"></i>
         </div>
         <p id="statRows" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">0</p>
@@ -167,7 +188,7 @@
         <p class="text-[11px] text-slate-500"><i class="fas fa-arrows-alt-h mr-1"></i> Geser ke kanan · Kolom <b>No Kav</b>, <b>Kelompok</b>, &amp; <b>TPH</b> terkunci</p>
         <span class="text-[11px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded-full">Auto-save Aktif</span>
       </div>
-      <div class="overflow-x-auto max-h-[64vh] overflow-y-auto table-container">
+      <div class="overflow-x-auto max-h-[64vh] overflow-y-auto">
         <table class="min-w-[1300px] w-full text-xs border-collapse">
           <thead class="sticky-header">
             <tr class="border-b border-slate-200">
@@ -214,94 +235,17 @@
         <i class="fas fa-clipboard-list text-slate-400 text-xl"></i>
       </div>
       <p id="emptyTitle" class="text-sm font-medium text-slate-600">Belum ada data rekap</p>
-      <p id="emptyDesc" class="text-xs text-slate-400 mt-1">Klik tombol <b>+ Tambah Kavling</b> untuk memulai.</p>
+      <p id="emptyDesc" class="text-xs text-slate-400 mt-1">Klik tombol <b>+</b> untuk menambah baris baru.</p>
     </div>
   </main>
 
-  <!-- BAR AKSI BAWAH STICKY (Tambah Kavling + Ekspor CSV/PDF) -->
-  <div class="bottom-action-bar">
-    <div class="max-w-7xl mx-auto flex items-center gap-2">
-      <button type="button" id="addKavlingBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-200 transition active:scale-[0.98]">
-        <i class="fas fa-plus-circle"></i> Tambah Kavling
-      </button>
-      <button type="button" id="exportCsvBtn" class="inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700" title="Ekspor CSV">
-        <i class="fas fa-file-csv text-emerald-600"></i>
-        <span class="hidden sm:inline">CSV</span>
-      </button>
-      <button type="button" id="exportPdfBtn" class="inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700" title="Ekspor PDF">
-        <i class="fas fa-file-pdf text-red-600"></i>
-        <span class="hidden sm:inline">PDF</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- MODAL PREVIEW -->
-  <div id="previewModal" class="fixed inset-0 z-[70] hidden">
-    <div class="absolute inset-0 bg-black/50 modal-fade" id="previewOverlay"></div>
-    <div class="absolute bottom-0 left-0 right-0 top-6 md:top-12 bg-slate-50 rounded-t-3xl shadow-2xl flex flex-col modal-slide max-h-[94vh]">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white rounded-t-3xl shrink-0">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center">
-            <i class="fas fa-eye text-emerald-600 text-xs"></i>
-          </div>
-          <div>
-            <h2 class="text-sm font-bold text-slate-900 leading-tight">Preview Rekap</h2>
-            <p class="text-[10px] text-slate-500" id="previewSubtitle">Ringkasan seluruh data</p>
-          </div>
-        </div>
-        <button type="button" id="closePreviewBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i class="fas fa-times text-sm"></i>
-        </button>
-      </div>
-      <div class="flex-1 overflow-y-auto p-3 space-y-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3">
-          <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-2">Ringkasan Total</p>
-          <div class="grid grid-cols-2 gap-2 text-xs" id="previewSummary"></div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div class="px-3 py-2 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-            <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Rincian Data</p>
-            <span class="text-[10px] text-slate-400">Geser horizontal →</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="min-w-[900px] w-full text-[10px] border-collapse">
-              <thead class="bg-slate-100 text-slate-600">
-                <tr>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold">No</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold">Kav</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold">Kel</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold">TPH</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold">TDN</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold bg-emerald-50">MTH</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold bg-emerald-50">MSK</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold bg-emerald-50">L.MSK</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold bg-emerald-50">BSK</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold bg-amber-50">Abn</th>
-                  <th class="border-r border-slate-200 px-2 py-2 text-center font-semibold bg-sky-50">BRD</th>
-                  <th class="px-2 py-2 text-center font-semibold bg-red-50">Tikus</th>
-                </tr>
-              </thead>
-              <tbody id="previewTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="px-3 py-3 border-t border-slate-200 bg-white flex items-center gap-2 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-        <button type="button" id="previewExportCsvBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">
-          <i class="fas fa-file-csv text-emerald-600"></i> CSV
-        </button>
-        <button type="button" id="previewExportPdfBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700">
-          <i class="fas fa-file-pdf text-red-600"></i> PDF
-        </button>
-        <button type="button" id="closePreviewFooterBtn" class="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
-          <i class="fas fa-check"></i> Tutup
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- FAB (Mobile) -->
+  <button type="button" id="fabAdd" class="fab md:hidden w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition active:scale-95" aria-label="Tambah baris baru">
+    <i class="fas fa-plus text-lg"></i>
+  </button>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[80] hidden pointer-events-none">
+  <div id="toast" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
     <div class="toast-anim bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
       <i class="fas fa-check-circle text-emerald-400"></i>
       <span id="toastMsg">Tersimpan</span>
@@ -310,67 +254,22 @@
 
   <script>
     (function() {
-      const STORAGE_KEY = 'mutuBuahSawitV9';
+      const STORAGE_KEY = 'mutuBuahSawitV7';
       const META_KEY = 'mutuBuahSawitMetaV1';
-      const TTD_ROLES = ['Kelompok','Mandor Plasma','Assistant Plasma','Manager Plasma','Ketua KUD','Kabid Kebun'];
 
-      let kavlings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const TTD_ROLES = [
+        'Kelompok',
+        'Mandor Plasma',
+        'Assistant Plasma',
+        'Manager Plasma',
+        'Ketua KUD',
+        'Kabid Kebun'
+      ];
+
+      let rows = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       let meta = JSON.parse(localStorage.getItem(META_KEY) || '{}');
       let searchQuery = '';
       let lastIsMobile = window.innerWidth < 768;
-
-      // Migrasi flat legacy
-      function isFlatLegacy(arr) {
-        return Array.isArray(arr) && arr.length > 0 && arr[0] && !Array.isArray(arr[0].tphs) && 'tph' in arr[0];
-      }
-      if (isFlatLegacy(kavlings)) {
-        const map = new Map();
-        kavlings.forEach(r => {
-          const key = (r.noKav || '') + '|' + (r.kelompok || '');
-          if (!map.has(key)) map.set(key, { id: 'k-' + Date.now() + '-' + Math.floor(Math.random()*10000), noKav: r.noKav || '', kelompok: r.kelompok || '', collapsed: false, tphs: [] });
-          map.get(key).tphs.push({
-            id: 't-' + Date.now() + '-' + Math.floor(Math.random()*10000),
-            tph: r.tph || '', jlhTdn: r.jlhTdn || '', bjr: r.bjr || '',
-            mth: r.mth || '', mthPct: '', msk: r.msk || '', mskPct: '',
-            lmsk: r.lmsk || '', lmskPct: '', bsk: r.bsk || '', bskPct: '',
-            abnTdn: r.abnTdn || '', abnPct: '', brdKg: r.brdKg || '', brdPct: '',
-            tikusTdn: r.tikusTdn || '', tikusPct: '', overDiff: 0, collapsed: false
-          });
-        });
-        kavlings = Array.from(map.values());
-      }
-
-      function createEmptyTph() {
-        return {
-          id: 't-' + Date.now() + '-' + Math.floor(Math.random()*10000),
-          tph: '', jlhTdn: '', bjr: '',
-          mth: '', mthPct: '', msk: '', mskPct: '', lmsk: '', lmskPct: '', bsk: '', bskPct: '',
-          abnTdn: '', abnPct: '', brdKg: '', brdPct: '', tikusTdn: '', tikusPct: '',
-          overDiff: 0, collapsed: false
-        };
-      }
-      function createEmptyKavling() {
-        return {
-          id: 'k-' + Date.now() + '-' + Math.floor(Math.random()*10000),
-          noKav: '', kelompok: '', collapsed: false,
-          tphs: [createEmptyTph()]
-        };
-      }
-      function normalizeTph(raw, idx) {
-        const base = createEmptyTph();
-        return { ...base, ...(raw && typeof raw === 'object' ? raw : {}), id: raw && raw.id ? String(raw.id) : base.id, collapsed: Boolean(raw && raw.collapsed) };
-      }
-      function normalizeKavling(raw, idx) {
-        const rawTphs = raw && Array.isArray(raw.tphs) ? raw.tphs : [];
-        return {
-          id: raw && raw.id ? String(raw.id) : 'k-' + Date.now() + '-' + idx,
-          noKav: raw?.noKav || '',
-          kelompok: raw?.kelompok || '',
-          collapsed: Boolean(raw && raw.collapsed),
-          tphs: rawTphs.length > 0 ? rawTphs.map(normalizeTph) : [createEmptyTph()]
-        };
-      }
-      kavlings = Array.isArray(kavlings) ? kavlings.map(normalizeKavling) : [];
 
       const rekapDateInput = document.getElementById('rekapDate');
       const todayBtn = document.getElementById('todayBtn');
@@ -391,96 +290,166 @@
       const statTikus = document.getElementById('statTikus');
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toastMsg');
-      const previewModal = document.getElementById('previewModal');
-      const previewOverlay = document.getElementById('previewOverlay');
-      const closePreviewBtn = document.getElementById('closePreviewBtn');
-      const closePreviewFooterBtn = document.getElementById('closePreviewFooterBtn');
-      const previewSummary = document.getElementById('previewSummary');
-      const previewTableBody = document.getElementById('previewTableBody');
-      const previewSubtitle = document.getElementById('previewSubtitle');
-      const previewTopBtn = document.getElementById('previewTopBtn');
-      const previewExportCsvBtn = document.getElementById('previewExportCsvBtn');
-      const previewExportPdfBtn = document.getElementById('previewExportPdfBtn');
+
+      function getLocalIsoDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function saveMeta() {
+        localStorage.setItem(META_KEY, JSON.stringify(meta));
+      }
+
+      function setRekapDate(dateStr, showNotif = false) {
+        const cleanDate = dateStr || getLocalIsoDate();
+        meta.rekapDate = cleanDate;
+        rekapDateInput.value = cleanDate;
+        saveMeta();
+        if (showNotif) showToast('Tanggal diset ke hari ini');
+      }
+
+      setRekapDate(meta.rekapDate || getLocalIsoDate(), false);
+
+      rekapDateInput.addEventListener('change', () => {
+        setRekapDate(rekapDateInput.value, false);
+        showToast('Tanggal rekap diperbarui');
+      });
+
+      todayBtn.addEventListener('click', () => {
+        setRekapDate(getLocalIsoDate(), true);
+      });
+
+      function createEmptyRow() {
+        return {
+          id: String(Date.now()) + '-' + Math.floor(Math.random() * 10000),
+          noKav: '', kelompok: '', tph: '', jlhTdn: '', bjr: '',
+          mth: '', mthPct: '', msk: '', mskPct: '', lmsk: '', lmskPct: '', bsk: '', bskPct: '',
+          abnTdn: '', abnPct: '', brdKg: '', brdPct: '', tikusTdn: '', tikusPct: '',
+          overDiff: 0,
+          collapsed: false
+        };
+      }
+
+      function normalizeRow(raw, idx) {
+        const base = createEmptyRow();
+        return {
+          ...base,
+          ...(raw && typeof raw === 'object' ? raw : {}),
+          id: raw && raw.id ? String(raw.id) : `${Date.now()}-${idx}-${Math.floor(Math.random() * 10000)}`,
+          collapsed: Boolean(raw && raw.collapsed)
+        };
+      }
+
+      rows = Array.isArray(rows) ? rows.map(normalizeRow) : [];
 
       const toNum = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
       const fmt = n => n % 1 === 0 ? n.toString() : n.toFixed(2);
       const esc = v => String(v ?? '').replace(/"/g, '&quot;');
 
-      function getLocalIsoDate() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`; }
-      function saveMeta() { localStorage.setItem(META_KEY, JSON.stringify(meta)); }
-      function setRekapDate(dateStr, showNotif = false) {
-        const clean = dateStr || getLocalIsoDate();
-        meta.rekapDate = clean; rekapDateInput.value = clean; saveMeta();
-        if (showNotif) showToast('Tanggal diset ke hari ini');
-      }
-      setRekapDate(meta.rekapDate || getLocalIsoDate(), false);
-      rekapDateInput.addEventListener('change', () => { setRekapDate(rekapDateInput.value, false); showToast('Tanggal rekap diperbarui'); });
-      todayBtn.addEventListener('click', () => setRekapDate(getLocalIsoDate(), true));
+      function recalcRow(row) {
+        const total = toNum(row.jlhTdn);
+        const used = toNum(row.mth) + toNum(row.bsk) + toNum(row.lmsk);
 
-      function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(kavlings)); }
-
-      function recalcTph(t) {
-        const total = toNum(t.jlhTdn);
-        const used = toNum(t.mth) + toNum(t.bsk) + toNum(t.lmsk);
         if (total > 0) {
           const rawMsk = total - used;
-          t.overDiff = rawMsk < 0 ? Math.abs(rawMsk) : 0;
-          t.msk = rawMsk.toFixed(rawMsk % 1 === 0 ? 0 : 2);
-        } else { t.overDiff = 0; t.msk = ''; }
-        const pctKeys = ['mthPct','mskPct','lmskPct','bskPct','abnPct','brdPct','tikusPct'];
-        if (total <= 0) { pctKeys.forEach(k => t[k] = ''); return; }
-        const setPct = (valKey, pctKey, factor = 1) => {
-          if (t[valKey] !== '' && t[valKey] !== undefined) t[pctKey] = (toNum(t[valKey]) * factor / total * 100).toFixed(1);
-          else t[pctKey] = '';
-        };
-        setPct('mth','mthPct'); setPct('msk','mskPct'); setPct('lmsk','lmskPct'); setPct('bsk','bskPct');
-        setPct('abnTdn','abnPct'); setPct('brdKg','brdPct',0.001); setPct('tikusTdn','tikusPct');
-      }
-      function recalcAll() { kavlings.forEach(k => k.tphs.forEach(recalcTph)); }
+          row.overDiff = rawMsk < 0 ? Math.abs(rawMsk) : 0;
+          row.msk = rawMsk.toFixed(rawMsk % 1 === 0 ? 0 : 2);
+        } else {
+          row.overDiff = 0;
+          row.msk = '';
+        }
 
-      function flattenTphs() {
-        const flat = [];
-        kavlings.forEach(k => k.tphs.forEach(t => flat.push({ kavling: k, tph: t, noKav: k.noKav, kelompok: k.kelompok, tphName: t.tph })));
-        return flat;
+        const pctKeys = ['mthPct','mskPct','lmskPct','bskPct','abnPct','brdPct','tikusPct'];
+        if (total <= 0) {
+          pctKeys.forEach(k => row[k] = '');
+          return;
+        }
+
+        const setPct = (valKey, pctKey, factor = 1) => {
+          if (row[valKey] !== '' && row[valKey] !== undefined) {
+            row[pctKey] = (toNum(row[valKey]) * factor / total * 100).toFixed(1);
+          } else {
+            row[pctKey] = '';
+          }
+        };
+        setPct('mth', 'mthPct');
+        setPct('msk', 'mskPct');
+        setPct('lmsk', 'lmskPct');
+        setPct('bsk', 'bskPct');
+        setPct('abnTdn', 'abnPct');
+        setPct('brdKg', 'brdPct', 0.001);
+        setPct('tikusTdn', 'tikusPct');
       }
-      function getFilteredFlat() {
-        const flat = flattenTphs();
-        const q = searchQuery.trim().toLowerCase();
-        if (!q) return flat;
-        return flat.filter(f => String(f.noKav||'').toLowerCase().includes(q) || String(f.kelompok||'').toLowerCase().includes(q) || String(f.tphName||'').toLowerCase().includes(q));
-      }
-      function getSummaryRecap(flatList) {
-        let totalTdn=0,totalMth=0,totalMsk=0,totalLmsk=0,totalBsk=0,totalAbn=0,totalBrd=0,totalTikus=0;
-        flatList.forEach(f => {
-          const t = f.tph;
-          totalTdn += toNum(t.jlhTdn); totalMth += toNum(t.mth); totalMsk += toNum(t.msk);
-          totalLmsk += toNum(t.lmsk); totalBsk += toNum(t.bsk); totalAbn += toNum(t.abnTdn);
-          totalBrd += toNum(t.brdKg); totalTikus += toNum(t.tikusTdn);
+
+      function getSummaryRecap(targetRows = rows) {
+        targetRows.forEach(recalcRow);
+        let totalTdn = 0, totalMth = 0, totalMsk = 0, totalLmsk = 0, totalBsk = 0;
+        let totalAbn = 0, totalBrd = 0, totalTikus = 0;
+        targetRows.forEach(r => {
+          totalTdn += toNum(r.jlhTdn);
+          totalMth += toNum(r.mth);
+          totalMsk += toNum(r.msk);
+          totalLmsk += toNum(r.lmsk);
+          totalBsk += toNum(r.bsk);
+          totalAbn += toNum(r.abnTdn);
+          totalBrd += toNum(r.brdKg);
+          totalTikus += toNum(r.tikusTdn);
         });
         const pct = (val, factor = 1) => totalTdn > 0 ? ((val * factor / totalTdn) * 100).toFixed(1) : '0.0';
-        return { totalTdn, totalMth, mthPct: pct(totalMth), totalMsk, mskPct: pct(totalMsk), totalLmsk, lmskPct: pct(totalLmsk), totalBsk, bskPct: pct(totalBsk), totalAbn, abnPct: pct(totalAbn), totalBrd, brdPct: pct(totalBrd, 0.001), totalTikus, tikusPct: pct(totalTikus) };
+        return {
+          totalTdn,
+          totalMth, mthPct: pct(totalMth),
+          totalMsk, mskPct: pct(totalMsk),
+          totalLmsk, lmskPct: pct(totalLmsk),
+          totalBsk, bskPct: pct(totalBsk),
+          totalAbn, abnPct: pct(totalAbn),
+          totalBrd, brdPct: pct(totalBrd, 0.001),
+          totalTikus, tikusPct: pct(totalTikus)
+        };
+      }
+
+      function save() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+      }
+
+      function getFilteredRows() {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return rows;
+        return rows.filter(r =>
+          String(r.noKav || '').toLowerCase().includes(q) ||
+          String(r.kelompok || '').toLowerCase().includes(q) ||
+          String(r.tph || '').toLowerCase().includes(q)
+        );
       }
 
       function updateValidationBanner() {
-        const invalid = flattenTphs().filter(f => toNum(f.tph.overDiff) > 0);
-        if (invalid.length > 0) {
+        const invalidRows = rows.filter(r => toNum(r.overDiff) > 0);
+        if (invalidRows.length > 0) {
           validationBanner.classList.remove('hidden');
-          const names = invalid.map(f => `${f.noKav||'Kav?'} / ${f.tphName||'TPH?'}`).slice(0,3).join(', ');
-          validationMsg.textContent = `Peringatan: ${invalid.length} TPH (${names}${invalid.length>3?', ...':''}) memiliki MTH + BSK + L.MSK melebihi Jumlah TDN.`;
-        } else validationBanner.classList.add('hidden');
+          const names = invalidRows.map(r => r.noKav || 'Tanpa Kav').slice(0, 3).join(', ');
+          validationMsg.textContent = `Peringatan: ${invalidRows.length} baris (${names}${invalidRows.length > 3 ? ', ...' : ''}) memiliki MTH + BSK + L.MSK melebihi Jumlah TDN.`;
+        } else {
+          validationBanner.classList.add('hidden');
+        }
       }
 
       function updateToggleAllBtn() {
-        const allCollapsed = kavlings.length > 0 && kavlings.every(k => k.collapsed && k.tphs.every(t => t.collapsed));
-        toggleAllMobileBtn.innerHTML = allCollapsed ? '<i class="fas fa-expand-alt text-emerald-600"></i> Buka' : '<i class="fas fa-compress-alt text-slate-500"></i> Tutup';
+        const allCollapsed = rows.length > 0 && rows.every(r => r.collapsed);
+        toggleAllMobileBtn.innerHTML = allCollapsed
+          ? '<i class="fas fa-expand-alt text-emerald-600"></i> Buka Semua'
+          : '<i class="fas fa-compress-alt text-slate-500"></i> Tutup Semua';
       }
 
-      // ===== RENDER DESKTOP: dengan header kavling dan tombol +TPH =====
-      function renderDesktopFooter(flatList) {
-        const s = getSummaryRecap(flatList);
+      function renderDesktopFooter(list) {
+        const s = getSummaryRecap(list);
         desktopFoot.innerHTML = `
           <tr class="text-xs">
-            <td colspan="3" class="sticky-col-1 border-r border-slate-200 px-2 py-2.5 text-center uppercase tracking-wider text-slate-700 bg-slate-100" style="width:244px;min-width:244px;">Total (${flatList.length} TPH)</td>
+            <td colspan="3" class="sticky-col-1 border-r border-slate-200 px-2 py-2.5 text-center uppercase tracking-wider text-slate-700 bg-slate-100" style="width:244px;min-width:244px;">
+              Total (${list.length} Baris)
+            </td>
             <td class="border-r border-slate-200 px-1 py-2.5 text-center text-emerald-800">${fmt(s.totalTdn)}</td>
             <td class="border-r border-slate-200 px-1 py-2.5 text-center text-slate-400">-</td>
             <td class="border-r border-slate-200 px-1 py-2.5 text-center">${fmt(s.totalMth)}</td>
@@ -498,597 +467,686 @@
             <td class="border-r border-slate-200 px-1 py-2.5 text-center">${fmt(s.totalTikus)}</td>
             <td class="border-r border-slate-200 px-1 py-2.5 text-center text-[11px] text-red-700 bg-red-50/60">${s.tikusPct}%</td>
             <td class="border-l border-slate-200 px-1 py-2.5 text-center text-slate-400">-</td>
-          </tr>`;
-      }
-
-      function renderDesktop() {
-        const flat = getFilteredFlat();
-        const rowsHtml = [];
-        // Iterasi kavling → TPH, tampilkan header kavling
-        kavlings.forEach(k => {
-          // Apakah kavling ini punya tph yang lolos filter?
-          const visibleTphs = k.tphs.filter(t => {
-            if (!searchQuery.trim()) return true;
-            const q = searchQuery.trim().toLowerCase();
-            return String(k.noKav).toLowerCase().includes(q) ||
-                   String(k.kelompok).toLowerCase().includes(q) ||
-                   String(t.tph).toLowerCase().includes(q);
-          });
-          if (visibleTphs.length === 0) return;
-
-          rowsHtml.push(`
-            <tr class="kav-row-header border-y border-emerald-200" data-kav-header="${esc(k.id)}">
-              <td colspan="19" class="px-3 py-2">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <i class="fas fa-map-marked-alt text-emerald-600"></i>
-                    <span class="font-bold text-emerald-800">Kavling: ${esc(k.noKav) || '(belum diisi)'}</span>
-                    <span class="text-[11px] font-normal text-emerald-700/70">· Kelompok: ${esc(k.kelompok) || '-'} · ${visibleTphs.length} TPH</span>
-                  </div>
-                  <button type="button" class="add-tph-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white" data-kav-id="${esc(k.id)}">
-                    <i class="fas fa-plus mr-1"></i> Tambah TPH
-                  </button>
-                </div>
-              </td>
-            </tr>`);
-
-          visibleTphs.forEach(t => {
-            const isOver = toNum(t.overDiff) > 0;
-            const origIdx = flat.findIndex(f => String(f.tph.id) === String(t.id));
-            rowsHtml.push(`
-              <tr class="hover:bg-slate-50/80 transition ${isOver ? 'bg-red-50/30' : ''}" data-tph-id="${esc(t.id)}" data-kav-id="${esc(k.id)}">
-                <td class="sticky-col-1 border-r border-slate-200 p-0">
-                  <input type="text" class="cell-input font-semibold" value="${esc(k.noKav)}" placeholder="Kav" data-field="noKav" data-kav-id="${esc(k.id)}">
-                </td>
-                <td class="sticky-col-2 border-r border-slate-200 p-0">
-                  <input type="text" class="cell-input" value="${esc(k.kelompok)}" placeholder="Kelompok" data-field="kelompok" data-kav-id="${esc(k.id)}">
-                </td>
-                <td class="sticky-col-3 border-r border-slate-200 p-0">
-                  <input type="text" class="cell-input" value="${esc(t.tph)}" placeholder="TPH" data-field="tph" data-tph-id="${esc(t.id)}">
-                </td>
-                <td class="border-r border-slate-200 p-0">
-                  <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(t.jlhTdn)}" data-field="jlhTdn" data-tph-id="${esc(t.id)}">
-                </td>
-                <td class="border-r border-slate-200 p-0 w-[42px] min-w-[42px] max-w-[42px]">
-                  <input type="text" inputmode="numeric" maxlength="2" class="cell-input px-1" value="${esc(t.bjr)}" placeholder="00" data-field="bjr" data-tph-id="${esc(t.id)}">
-                </td>
-                ${['mth','msk','lmsk','bsk'].map(key => `
-                  <td class="border-r border-slate-200 p-0">
-                    <input type="number" inputmode="decimal" step="any" min="0"
-                      class="cell-input ${key === 'msk' && isOver ? 'is-error' : ''}"
-                      value="${esc(t[key])}" data-field="${key}" data-tph-id="${esc(t.id)}"
-                      ${key === 'msk' ? `readonly tabindex="-1" title="${isOver ? 'MTH + BSK + L.MSK melebihi Jlh TDN sebesar ' + fmt(t.overDiff) : 'Dihitung otomatis: Jlh TDN - MTH - BSK - L.MSK'}"` : ''}>
-                  </td>
-                  <td class="border-r border-slate-200 p-0 bg-emerald-50/30">
-                    <input type="number" class="cell-input pct-cell ${key === 'msk' && isOver ? 'is-error' : ''}" value="${esc(t[key + 'Pct'])}" data-field="${key + 'Pct'}" data-tph-id="${esc(t.id)}" readonly tabindex="-1" placeholder="-">
-                  </td>
-                `).join('')}
-                <td class="border-r border-slate-200 p-0">
-                  <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(t.abnTdn)}" data-field="abnTdn" data-tph-id="${esc(t.id)}">
-                </td>
-                <td class="border-r border-slate-200 p-0 bg-amber-50/30">
-                  <input type="number" class="cell-input pct-cell" value="${esc(t.abnPct)}" data-field="abnPct" data-tph-id="${esc(t.id)}" readonly tabindex="-1" placeholder="-">
-                </td>
-                <td class="border-r border-slate-200 p-0">
-                  <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(t.brdKg)}" data-field="brdKg" data-tph-id="${esc(t.id)}">
-                </td>
-                <td class="border-r border-slate-200 p-0 bg-sky-50/30">
-                  <input type="number" class="cell-input pct-cell" value="${esc(t.brdPct)}" data-field="brdPct" data-tph-id="${esc(t.id)}" readonly tabindex="-1" placeholder="-">
-                </td>
-                <td class="border-r border-slate-200 p-0">
-                  <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(t.tikusTdn)}" data-field="tikusTdn" data-tph-id="${esc(t.id)}">
-                </td>
-                <td class="border-r border-slate-200 p-0 bg-red-50/30">
-                  <input type="number" class="cell-input pct-cell" value="${esc(t.tikusPct)}" data-field="tikusPct" data-tph-id="${esc(t.id)}" readonly tabindex="-1" placeholder="-">
-                </td>
-                <td class="border-l border-slate-200 p-1">
-                  <div class="flex items-center justify-center gap-1">
-                    <button type="button" class="move-up-btn text-slate-400 hover:text-emerald-600 p-1 rounded ${origIdx === 0 || searchQuery ? 'opacity-30 pointer-events-none' : ''}" title="Naik" data-tph-id="${esc(t.id)}">
-                      <i class="fas fa-arrow-up text-[10px]"></i>
-                    </button>
-                    <button type="button" class="move-down-btn text-slate-400 hover:text-emerald-600 p-1 rounded ${origIdx === flat.length - 1 || searchQuery ? 'opacity-30 pointer-events-none' : ''}" title="Turun" data-tph-id="${esc(t.id)}">
-                      <i class="fas fa-arrow-down text-[10px]"></i>
-                    </button>
-                    <button type="button" class="delete-tph-btn text-slate-400 hover:text-red-600 hover:bg-red-50 p-1 rounded" title="Hapus TPH" data-tph-id="${esc(t.id)}" data-kav-id="${esc(k.id)}">
-                      <i class="fas fa-trash-alt text-[10px]"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>`);
-          });
-        });
-        desktopBody.innerHTML = rowsHtml.join('');
-        renderDesktopFooter(flat);
-      }
-
-      // ===== RENDER MOBILE (Kavling → TPH) =====
-      function renderMobile() {
-        const q = searchQuery.trim().toLowerCase();
-        const filteredKavlings = kavlings.filter(k => {
-          if (!q) return true;
-          if (String(k.noKav).toLowerCase().includes(q)) return true;
-          if (String(k.kelompok).toLowerCase().includes(q)) return true;
-          return k.tphs.some(t => String(t.tph).toLowerCase().includes(q));
-        });
-
-        mobileCards.innerHTML = filteredKavlings.map((k) => {
-          const kavCollapsed = !!k.collapsed;
-          const kavTotalTdn = k.tphs.reduce((sum, t) => sum + toNum(t.jlhTdn), 0);
-
-          const tphCardsHtml = k.tphs.map((t, tIdx) => {
-            const tCollapsed = !!t.collapsed;
-            const isOver = toNum(t.overDiff) > 0;
-            const inputWithPct = (label, valKey, pctKey, unit, badgeBg, readonly = false) => {
-              const errClass = valKey === 'msk' && isOver ? 'border-red-400 bg-red-50 text-red-700 font-bold' : '';
-              return `
-                <div>
-                  <div class="flex items-center justify-between mb-1 gap-1">
-                    <label class="text-[10px] font-medium text-slate-600 truncate">${label}</label>
-                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${valKey === 'msk' && isOver ? 'bg-red-100 text-red-700' : badgeBg}" data-pct="${pctKey}">${t[pctKey] ? t[pctKey] + '%' : '-'}</span>
-                  </div>
-                  <div class="relative">
-                    <input type="number" inputmode="decimal" step="any" min="0"
-                      class="w-full border border-slate-200 rounded-lg pl-2.5 pr-8 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white ${readonly ? 'bg-emerald-50/50 font-semibold text-emerald-700' : ''} ${errClass}"
-                      value="${esc(t[valKey])}" data-field="${valKey}" data-tph-id="${esc(t.id)}" placeholder="0" ${readonly ? 'readonly tabindex="-1"' : ''}>
-                    <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-400 pointer-events-none">${unit}</span>
-                  </div>
-                </div>`;
-            };
-            return `
-              <div class="bg-white rounded-xl border ${isOver ? 'border-red-300' : 'border-slate-200'} shadow-sm overflow-hidden tph-card" data-tph-id="${esc(t.id)}" data-kav-id="${esc(k.id)}">
-                <div class="bg-slate-50 px-3 py-2 flex items-center justify-between border-b border-slate-100 cursor-pointer toggle-tph" data-tph-id="${esc(t.id)}" data-kav-id="${esc(k.id)}">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-6 h-6 rounded-lg ${isOver ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center shrink-0 text-[10px] font-bold">${tIdx + 1}</div>
-                    <div class="min-w-0">
-                      <p class="text-xs font-bold text-slate-800 truncate tph-title">${esc(t.tph) || 'TPH belum diisi'}</p>
-                      <p class="text-[9px] text-slate-400">Total TDN: <span class="tph-tdn-text font-semibold text-emerald-700">${t.jlhTdn || 0}</span></p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" class="delete-tph-btn text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50" data-tph-id="${esc(t.id)}" data-kav-id="${esc(k.id)}" title="Hapus TPH">
-                      <i class="fas fa-trash-alt text-[10px]"></i>
-                    </button>
-                    <i class="fas fa-chevron-down text-slate-400 text-[10px] transition-transform ${tCollapsed ? '' : 'rotate-180'}"></i>
-                  </div>
-                </div>
-                <div class="tph-body ${tCollapsed ? 'card-body-collapsed' : ''}">
-                  <div class="p-3 space-y-3">
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[10px] font-medium text-slate-500 mb-1">Nama TPH</label>
-                        <input type="text" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(t.tph)}" placeholder="TPH 1" data-field="tph" data-tph-id="${esc(t.id)}">
-                      </div>
-                      <div>
-                        <label class="block text-[10px] font-medium text-slate-500 mb-1">Jumlah TDN</label>
-                        <div class="relative">
-                          <input type="number" inputmode="decimal" step="any" min="0" class="w-full border border-slate-200 rounded-lg pl-2.5 pr-8 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(t.jlhTdn)}" placeholder="0" data-field="jlhTdn" data-tph-id="${esc(t.id)}">
-                          <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-400 pointer-events-none">tdn</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[10px] font-medium text-slate-500 mb-1">BJR</label>
-                        <input type="text" inputmode="numeric" maxlength="2" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(t.bjr)}" placeholder="00" data-field="bjr" data-tph-id="${esc(t.id)}">
-                      </div>
-                    </div>
-                    <div class="bg-emerald-50/40 rounded-xl p-2.5 border border-emerald-100/60">
-                      <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1"><i class="fas fa-leaf text-[9px]"></i> Mutu Buah</p>
-                      <div class="grid grid-cols-2 gap-2.5">
-                        ${inputWithPct('MTH (Mentah)', 'mth', 'mthPct', 'tdn', 'bg-emerald-100 text-emerald-700')}
-                        ${inputWithPct('MSK (Masak)*', 'msk', 'mskPct', 'tdn', 'bg-emerald-100 text-emerald-700', true)}
-                        ${inputWithPct('L.MSK (Lewat)', 'lmsk', 'lmskPct', 'tdn', 'bg-emerald-100 text-emerald-700')}
-                        ${inputWithPct('BSK (Busuk)', 'bsk', 'bskPct', 'tdn', 'bg-emerald-100 text-emerald-700')}
-                      </div>
-                      <p class="text-[10px] mt-2 tph-error-msg ${isOver ? 'text-red-600 font-semibold' : 'text-emerald-600/70'}">
-                        ${isOver ? `<i class="fas fa-exclamation-circle mr-1"></i>MTH + BSK + L.MSK melebihi Jumlah TDN sebesar ${fmt(t.overDiff)} tdn!` : '*MSK otomatis = Jumlah TDN − MTH − BSK − L.MSK.'}
-                      </p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div class="bg-amber-50/40 rounded-xl p-2.5 border border-amber-100/60">${inputWithPct('Abnormal', 'abnTdn', 'abnPct', 'tdn', 'bg-amber-100 text-amber-700')}</div>
-                      <div class="bg-red-50/40 rounded-xl p-2.5 border border-red-100/60">${inputWithPct('Tikus', 'tikusTdn', 'tikusPct', 'tdn', 'bg-red-100 text-red-700')}</div>
-                      <div class="bg-sky-50/40 rounded-xl p-2.5 border border-sky-100/60 col-span-2">${inputWithPct('BRD (Brondolan)', 'brdKg', 'brdPct', 'kg', 'bg-sky-100 text-sky-700')}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>`;
-          }).join('');
-
-          return `
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden kavling-card" data-kav-id="${esc(k.id)}">
-              <div class="bg-gradient-to-r from-emerald-50 to-white px-3 py-3 flex items-center justify-between border-b border-emerald-100 cursor-pointer toggle-kavling" data-kav-id="${esc(k.id)}">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-200">
-                    <i class="fas fa-map-marked-alt text-xs"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-sm font-bold text-emerald-900 truncate kav-title">Kav ${esc(k.noKav) || '(belum diisi)'}</p>
-                    <p class="text-[10px] text-emerald-700/70 truncate kav-sub">${esc(k.kelompok) ? 'Kelompok: ' + esc(k.kelompok) : 'Kelompok belum diisi'} · ${k.tphs.length} TPH</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-1 rounded-lg kav-total-badge">${fmt(kavTotalTdn)} tdn</span>
-                  <i class="fas fa-chevron-down text-emerald-500 text-xs transition-transform ${kavCollapsed ? '' : 'rotate-180'}"></i>
-                </div>
-              </div>
-              <div class="kavling-body ${kavCollapsed ? 'card-body-collapsed' : ''}">
-                <div class="p-3 space-y-3">
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
-                      <label class="block text-[10px] font-medium text-slate-500 mb-1">No. Kavling</label>
-                      <input type="text" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(k.noKav)}" placeholder="Kav 1" data-field="noKav" data-kav-id="${esc(k.id)}">
-                    </div>
-                    <div>
-                      <label class="block text-[10px] font-medium text-slate-500 mb-1">Kelompok</label>
-                      <input type="text" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(k.kelompok)}" placeholder="Kel. A" data-field="kelompok" data-kav-id="${esc(k.id)}">
-                    </div>
-                  </div>
-
-                  <div class="space-y-2.5">${tphCardsHtml}</div>
-
-                  <button type="button" class="add-tph-btn w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-100 text-emerald-700 transition" data-kav-id="${esc(k.id)}">
-                    <i class="fas fa-plus-circle"></i> Tambah TPH di Kavling Ini
-                  </button>
-                </div>
-              </div>
-            </div>`;
-        }).join('');
+          </tr>
+        `;
       }
 
       function renderAll() {
-        recalcAll();
-        const flat = getFilteredFlat();
-        const hasAny = kavlings.length > 0;
-        const hasFiltered = flat.length > 0;
+        rows.forEach(recalcRow);
+        const filtered = getFilteredRows();
+        const hasAny = rows.length > 0;
+        const hasFiltered = filtered.length > 0;
 
         emptyState.classList.toggle('hidden', hasFiltered);
         if (!hasFiltered) {
-          desktopBody.innerHTML = ''; desktopFoot.innerHTML = ''; mobileCards.innerHTML = '';
+          desktopBody.innerHTML = '';
+          desktopFoot.innerHTML = '';
+          mobileCards.innerHTML = '';
           if (hasAny && searchQuery.trim()) {
             emptyTitle.textContent = 'Data tidak ditemukan';
             emptyDesc.innerHTML = `Tidak ada baris yang cocok dengan "<b>${esc(searchQuery)}</b>".`;
           } else {
             emptyTitle.textContent = 'Belum ada data rekap';
-            emptyDesc.innerHTML = 'Klik tombol <b>+ Tambah Kavling</b> untuk memulai.';
+            emptyDesc.innerHTML = 'Klik tombol <b>+</b> untuk menambah baris baru.';
           }
           desktopWrapper.classList.add('md:hidden');
           desktopWrapper.classList.remove('md:block');
-          updateStats(flat); updateValidationBanner(); updateToggleAllBtn();
+          updateStats(filtered);
+          updateValidationBanner();
+          updateToggleAllBtn();
           return;
         }
+
         desktopWrapper.classList.remove('md:hidden');
         desktopWrapper.classList.add('md:block');
-        renderDesktop();
-        renderMobile();
-        updateStats(flat);
+        renderDesktop(filtered);
+        renderDesktopFooter(filtered);
+        renderMobile(filtered);
+        updateStats(filtered);
         updateValidationBanner();
         updateToggleAllBtn();
       }
 
-      function updateStats(flatList) {
-        statRows.textContent = `${kavlings.length} / ${flatList.length}`;
-        let tdn = 0, brd = 0, tikus = 0;
-        flatList.forEach(f => { tdn += toNum(f.tph.jlhTdn); brd += toNum(f.tph.brdKg); tikus += toNum(f.tph.tikusTdn); });
-        statTdn.textContent = fmt(tdn);
-        statBrd.textContent = fmt(brd);
-        statTikus.textContent = fmt(tikus);
+      function renderDesktop(list) {
+        desktopBody.innerHTML = list.map((row) => {
+          const origIdx = rows.findIndex(r => String(r.id) === String(row.id));
+          const isOver = toNum(row.overDiff) > 0;
+          return `
+          <tr class="hover:bg-slate-50/80 transition ${isOver ? 'bg-red-50/30' : ''}" data-row-id="${esc(row.id)}">
+            <td class="sticky-col-1 border-r border-slate-200 p-0">
+              <input type="text" class="cell-input font-semibold" value="${esc(row.noKav)}" placeholder="Kav" data-field="noKav">
+            </td>
+            <td class="sticky-col-2 border-r border-slate-200 p-0">
+              <input type="text" class="cell-input" value="${esc(row.kelompok)}" placeholder="Kelompok" data-field="kelompok">
+            </td>
+            <td class="sticky-col-3 border-r border-slate-200 p-0">
+              <input type="text" class="cell-input" value="${esc(row.tph)}" placeholder="TPH" data-field="tph">
+            </td>
+            <td class="border-r border-slate-200 p-0">
+              <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(row.jlhTdn)}" data-field="jlhTdn">
+            </td>
+            <td class="border-r border-slate-200 p-0 w-[42px] min-w-[42px] max-w-[42px]">
+              <input type="text" inputmode="numeric" maxlength="2" class="cell-input px-1" value="${esc(row.bjr)}" placeholder="00" data-field="bjr">
+            </td>
+            ${['mth','msk','lmsk','bsk'].map(k => `
+              <td class="border-r border-slate-200 p-0">
+                <input type="number" inputmode="decimal" step="any" min="0"
+                  class="cell-input ${k === 'msk' && isOver ? 'is-error' : ''}"
+                  value="${esc(row[k])}" data-field="${k}"
+                  ${k === 'msk' ? `readonly tabindex="-1" title="${isOver ? 'MTH + BSK + L.MSK melebihi Jlh TDN sebesar ' + fmt(row.overDiff) : 'Dihitung otomatis: Jlh TDN - MTH - BSK - L.MSK'}"` : ''}>
+              </td>
+              <td class="border-r border-slate-200 p-0 bg-emerald-50/30">
+                <input type="number" class="cell-input pct-cell ${k === 'msk' && isOver ? 'is-error' : ''}" value="${esc(row[k + 'Pct'])}" data-field="${k + 'Pct'}" readonly tabindex="-1" placeholder="-">
+              </td>
+            `).join('')}
+            <td class="border-r border-slate-200 p-0">
+              <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(row.abnTdn)}" data-field="abnTdn">
+            </td>
+            <td class="border-r border-slate-200 p-0 bg-amber-50/30">
+              <input type="number" class="cell-input pct-cell" value="${esc(row.abnPct)}" data-field="abnPct" readonly tabindex="-1" placeholder="-">
+            </td>
+            <td class="border-r border-slate-200 p-0">
+              <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(row.brdKg)}" data-field="brdKg">
+            </td>
+            <td class="border-r border-slate-200 p-0 bg-sky-50/30">
+              <input type="number" class="cell-input pct-cell" value="${esc(row.brdPct)}" data-field="brdPct" readonly tabindex="-1" placeholder="-">
+            </td>
+            <td class="border-r border-slate-200 p-0">
+              <input type="number" inputmode="decimal" step="any" min="0" class="cell-input" value="${esc(row.tikusTdn)}" data-field="tikusTdn">
+            </td>
+            <td class="border-r border-slate-200 p-0 bg-red-50/30">
+              <input type="number" class="cell-input pct-cell" value="${esc(row.tikusPct)}" data-field="tikusPct" readonly tabindex="-1" placeholder="-">
+            </td>
+            <td class="border-l border-slate-200 p-1">
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" class="move-up-btn text-slate-400 hover:text-emerald-600 p-1 rounded ${origIdx === 0 || searchQuery ? 'opacity-30 pointer-events-none' : ''}" title="Naik" data-id="${esc(row.id)}">
+                  <i class="fas fa-arrow-up text-[10px]"></i>
+                </button>
+                <button type="button" class="move-down-btn text-slate-400 hover:text-emerald-600 p-1 rounded ${origIdx === rows.length - 1 || searchQuery ? 'opacity-30 pointer-events-none' : ''}" title="Turun" data-id="${esc(row.id)}">
+                  <i class="fas fa-arrow-down text-[10px]"></i>
+                </button>
+                <button type="button" class="delete-btn text-slate-400 hover:text-red-600 hover:bg-red-50 p-1 rounded" title="Hapus" data-id="${esc(row.id)}">
+                  <i class="fas fa-trash-alt text-[10px]"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;}).join('');
       }
 
-      function findKavling(kavId) { return kavlings.find(k => String(k.id) === String(kavId)); }
-      function findTphById(tphId) { for (const k of kavlings) { const t = k.tphs.find(x => String(x.id) === String(tphId)); if (t) return { kav: k, tph: t }; } return null; }
+      function renderMobile(list) {
+        mobileCards.innerHTML = list.map((row) => {
+          const origIdx = rows.findIndex(r => String(r.id) === String(row.id));
+          const collapsed = !!row.collapsed;
+          const isOver = toNum(row.overDiff) > 0;
+
+          const inputWithPct = (label, valKey, pctKey, unit, badgeBg, readonly = false) => {
+            const errClass = valKey === 'msk' && isOver ? 'border-red-400 bg-red-50 text-red-700 font-bold' : '';
+            return `
+              <div>
+                <div class="flex items-center justify-between mb-1 gap-1">
+                  <label class="text-[10px] font-medium text-slate-600 truncate">${label}</label>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${valKey === 'msk' && isOver ? 'bg-red-100 text-red-700' : badgeBg}" data-pct="${pctKey}">${row[pctKey] ? row[pctKey] + '%' : '-'}</span>
+                </div>
+                <div class="relative">
+                  <input type="number" inputmode="decimal" step="any" min="0"
+                    class="w-full border border-slate-200 rounded-lg pl-2.5 pr-8 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white ${readonly ? 'bg-emerald-50/50 font-semibold text-emerald-700' : ''} ${errClass}"
+                    value="${esc(row[valKey])}" data-field="${valKey}" placeholder="0" ${readonly ? 'readonly tabindex="-1"' : ''}>
+                  <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-400 pointer-events-none">${unit}</span>
+                </div>
+              </div>
+            `;
+          };
+
+          return `
+            <div class="bg-white rounded-2xl border ${isOver ? 'border-red-300' : 'border-slate-200'} shadow-sm overflow-hidden" data-card-id="${esc(row.id)}">
+              <div class="bg-gradient-to-r from-slate-50 to-white px-3 py-3 flex items-center justify-between border-b border-slate-100 cursor-pointer toggle-card" data-id="${esc(row.id)}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-xl ${isOver ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center shrink-0">
+                    <span class="text-xs font-bold">${origIdx + 1}</span>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-800 truncate card-title">${esc(row.noKav) || 'Tanpa No. Kav'}</p>
+                    <p class="text-[10px] text-slate-500 truncate card-sub">
+                      ${[row.kelompok ? 'Kel: ' + row.kelompok : null, row.tph ? 'TPH: ' + row.tph : null].filter(Boolean).join(' · ') || 'Belum diisi'}
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] font-semibold ${isOver ? 'text-red-700 bg-red-50' : 'text-emerald-700 bg-emerald-50'} px-2 py-1 rounded-lg card-tdn-badge">${row.jlhTdn || 0} tdn</span>
+                  <i class="fas fa-chevron-down text-slate-400 text-xs transition-transform ${collapsed ? '' : 'rotate-180'}"></i>
+                </div>
+              </div>
+
+              <div class="card-body ${collapsed ? 'card-body-collapsed' : ''}">
+                <div class="p-3 space-y-3">
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">No. Kav</label>
+                      <input type="text" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(row.noKav)}" placeholder="Kav 1" data-field="noKav">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">Kelompok</label>
+                      <input type="text" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(row.kelompok)}" placeholder="Kel. A" data-field="kelompok">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">TPH</label>
+                      <input type="text" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(row.tph)}" placeholder="TPH 1" data-field="tph">
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">Jumlah TDN</label>
+                      <div class="relative">
+                        <input type="number" inputmode="decimal" step="any" min="0" class="w-full border border-slate-200 rounded-lg pl-2.5 pr-8 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(row.jlhTdn)}" placeholder="0" data-field="jlhTdn">
+                        <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-slate-400 pointer-events-none">tdn</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-medium text-slate-500 mb-1">BJR</label>
+                      <input type="text" inputmode="numeric" maxlength="2" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none bg-white" value="${esc(row.bjr)}" placeholder="00" data-field="bjr">
+                    </div>
+                  </div>
+
+                  <div class="bg-emerald-50/40 rounded-xl p-2.5 border border-emerald-100/60">
+                    <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1">
+                      <i class="fas fa-leaf text-[9px]"></i> Mutu Buah
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      ${inputWithPct('MTH (Mentah)', 'mth', 'mthPct', 'tdn', 'bg-emerald-100 text-emerald-700')}
+                      ${inputWithPct('MSK (Masak)*', 'msk', 'mskPct', 'tdn', 'bg-emerald-100 text-emerald-700', true)}
+                      ${inputWithPct('L.MSK (Lewat)', 'lmsk', 'lmskPct', 'tdn', 'bg-emerald-100 text-emerald-700')}
+                      ${inputWithPct('BSK (Busuk)', 'bsk', 'bskPct', 'tdn', 'bg-emerald-100 text-emerald-700')}
+                    </div>
+                    <p class="text-[10px] mt-2 card-error-msg ${isOver ? 'text-red-600 font-semibold' : 'text-emerald-600/70'}">
+                      ${isOver
+                        ? `<i class="fas fa-exclamation-circle mr-1"></i>MTH + BSK + L.MSK melebihi Jumlah TDN sebesar ${fmt(row.overDiff)} tdn!`
+                        : '*MSK otomatis = Jumlah TDN − MTH − BSK − L.MSK.'}
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-amber-50/40 rounded-xl p-2.5 border border-amber-100/60">
+                      ${inputWithPct('Abnormal', 'abnTdn', 'abnPct', 'tdn', 'bg-amber-100 text-amber-700')}
+                    </div>
+                    <div class="bg-red-50/40 rounded-xl p-2.5 border border-red-100/60">
+                      ${inputWithPct('Tikus', 'tikusTdn', 'tikusPct', 'tdn', 'bg-red-100 text-red-700')}
+                    </div>
+                    <div class="bg-sky-50/40 rounded-xl p-2.5 border border-sky-100/60 col-span-2">
+                      ${inputWithPct('BRD (Brondolan)', 'brdKg', 'brdPct', 'kg', 'bg-sky-100 text-sky-700')}
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <div class="flex items-center gap-1">
+                      <button type="button" class="move-up-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center gap-1 ${origIdx === 0 || searchQuery ? 'opacity-40 pointer-events-none' : ''}" data-id="${esc(row.id)}">
+                        <i class="fas fa-arrow-up text-[10px]"></i> Naik
+                      </button>
+                      <button type="button" class="move-down-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center gap-1 ${origIdx === rows.length - 1 || searchQuery ? 'opacity-40 pointer-events-none' : ''}" data-id="${esc(row.id)}">
+                        <i class="fas fa-arrow-down text-[10px]"></i> Turun
+                      </button>
+                    </div>
+                    <button type="button" class="delete-btn text-xs font-medium px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition flex items-center gap-1" data-id="${esc(row.id)}">
+                      <i class="fas fa-trash-alt text-[10px]"></i> Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       function handleInput(e) {
         const inp = e.target;
         if (!inp.dataset.field) return;
         const field = inp.dataset.field;
-        const kavId = inp.dataset.kavId;
-        const tphId = inp.dataset.tphId;
+        const rowEl = inp.closest('[data-row-id], [data-card-id]');
+        if (!rowEl) return;
+        const id = rowEl.dataset.rowId || rowEl.dataset.cardId;
+        const row = rows.find(r => String(r.id) === String(id));
+        if (!row) return;
 
-        if (kavId && !tphId && (field === 'noKav' || field === 'kelompok')) {
-          const kav = findKavling(kavId);
-          if (!kav) return;
-          kav[field] = inp.value;
-          document.querySelectorAll(`[data-kav-id="${kavId}"][data-field="${field}"]`).forEach(el => { if (el !== inp && el.value !== inp.value) el.value = inp.value; });
-          const kavCard = mobileCards.querySelector(`.kavling-card[data-kav-id="${kavId}"]`);
-          if (kavCard) {
-            const titleEl = kavCard.querySelector('.kav-title');
-            const subEl = kavCard.querySelector('.kav-sub');
-            if (titleEl) titleEl.textContent = `Kav ${kav.noKav || '(belum diisi)'}`;
-            if (subEl) subEl.textContent = `${kav.kelompok ? 'Kelompok: ' + kav.kelompok : 'Kelompok belum diisi'} · ${kav.tphs.length} TPH`;
+        row[field] = inp.value;
+
+        const mobCard = mobileCards.querySelector(`[data-card-id="${id}"]`);
+        if (mobCard) {
+          if (field === 'noKav' || field === 'kelompok' || field === 'tph') {
+            const titleEl = mobCard.querySelector('.card-title');
+            const subEl = mobCard.querySelector('.card-sub');
+            if (titleEl) titleEl.textContent = row.noKav || 'Tanpa No. Kav';
+            if (subEl) {
+              const parts = [
+                row.kelompok ? 'Kel: ' + row.kelompok : null,
+                row.tph ? 'TPH: ' + row.tph : null
+              ].filter(Boolean);
+              subEl.textContent = parts.join(' · ') || 'Belum diisi';
+            }
           }
-          const kavHeader = desktopBody.querySelector(`[data-kav-header="${kavId}"] span.font-bold`);
-          if (kavHeader) kavHeader.textContent = `Kavling: ${kav.noKav || '(belum diisi)'}`;
-          save(); return;
         }
 
-        if (tphId) {
-          const found = findTphById(tphId);
-          if (!found) return;
-          const { kav, tph } = found;
-          tph[field] = inp.value;
+        if (['jlhTdn','mth','lmsk','bsk','abnTdn','brdKg','tikusTdn'].includes(field)) {
+          recalcRow(row);
+          const isOver = toNum(row.overDiff) > 0;
 
-          document.querySelectorAll(`[data-tph-id="${tphId}"][data-field="${field}"]`).forEach(el => { if (el !== inp && el.value !== inp.value) el.value = inp.value; });
-
-          if (field === 'tph') {
-            const mobCard = mobileCards.querySelector(`.tph-card[data-tph-id="${tphId}"]`);
-            if (mobCard) { const titleEl = mobCard.querySelector('.tph-title'); if (titleEl) titleEl.textContent = tph.tph || 'TPH belum diisi'; }
+          const deskRow = desktopBody.querySelector(`[data-row-id="${id}"]`);
+          if (deskRow) {
+            deskRow.classList.toggle('bg-red-50/30', isOver);
+            deskRow.querySelectorAll('.pct-cell').forEach(el => {
+              el.value = row[el.dataset.field] || '';
+              if (el.dataset.field === 'mskPct') el.classList.toggle('is-error', isOver);
+            });
+            const mskInput = deskRow.querySelector('[data-field="msk"]');
+            if (mskInput) {
+              mskInput.value = row.msk || '';
+              mskInput.classList.toggle('is-error', isOver);
+              mskInput.title = isOver
+                ? 'MTH + BSK + L.MSK melebihi Jlh TDN sebesar ' + fmt(row.overDiff)
+                : 'Dihitung otomatis: Jlh TDN - MTH - BSK - L.MSK';
+            }
           }
 
-          if (['jlhTdn','mth','lmsk','bsk','abnTdn','brdKg','tikusTdn'].includes(field)) {
-            recalcTph(tph);
-            const isOver = toNum(tph.overDiff) > 0;
-
-            const deskRow = desktopBody.querySelector(`tr[data-tph-id="${tphId}"]`);
-            if (deskRow) {
-              deskRow.classList.toggle('bg-red-50/30', isOver);
-              deskRow.querySelectorAll('.pct-cell').forEach(el => { el.value = tph[el.dataset.field] || ''; if (el.dataset.field === 'mskPct') el.classList.toggle('is-error', isOver); });
-              const mskInput = deskRow.querySelector('[data-field="msk"]');
-              if (mskInput) { mskInput.value = tph.msk || ''; mskInput.classList.toggle('is-error', isOver); mskInput.title = isOver ? 'MTH + BSK + L.MSK melebihi Jlh TDN sebesar ' + fmt(tph.overDiff) : 'Dihitung otomatis: Jlh TDN - MTH - BSK - L.MSK'; }
+          if (mobCard) {
+            mobCard.classList.toggle('border-red-300', isOver);
+            mobCard.classList.toggle('border-slate-200', !isOver);
+            const badge = mobCard.querySelector('.card-tdn-badge');
+            if (badge) {
+              badge.textContent = (row.jlhTdn || 0) + ' tdn';
+              badge.classList.toggle('text-red-700', isOver);
+              badge.classList.toggle('bg-red-50', isOver);
+              badge.classList.toggle('text-emerald-700', !isOver);
+              badge.classList.toggle('bg-emerald-50', !isOver);
             }
-
-            const mobCard = mobileCards.querySelector(`.tph-card[data-tph-id="${tphId}"]`);
-            if (mobCard) {
-              mobCard.classList.toggle('border-red-300', isOver); mobCard.classList.toggle('border-slate-200', !isOver);
-              mobCard.querySelectorAll('[data-pct]').forEach(el => {
-                const val = tph[el.dataset.pct]; el.textContent = val ? val + '%' : '-';
-                if (el.dataset.pct === 'mskPct') { el.classList.toggle('bg-red-100', isOver); el.classList.toggle('text-red-700', isOver); el.classList.toggle('bg-emerald-100', !isOver); el.classList.toggle('text-emerald-700', !isOver); }
-              });
-              const mskInputMob = mobCard.querySelector('[data-field="msk"]');
-              if (mskInputMob) { mskInputMob.value = tph.msk || ''; mskInputMob.classList.toggle('border-red-400', isOver); mskInputMob.classList.toggle('bg-red-50', isOver); mskInputMob.classList.toggle('text-red-700', isOver); }
-              const tdnText = mobCard.querySelector('.tph-tdn-text'); if (tdnText) tdnText.textContent = tph.jlhTdn || 0;
-              const errMsg = mobCard.querySelector('.tph-error-msg');
-              if (errMsg) { errMsg.className = `text-[10px] mt-2 tph-error-msg ${isOver ? 'text-red-600 font-semibold' : 'text-emerald-600/70'}`; errMsg.innerHTML = isOver ? `<i class="fas fa-exclamation-circle mr-1"></i>MTH + BSK + L.MSK melebihi Jumlah TDN sebesar ${fmt(tph.overDiff)} tdn!` : '*MSK otomatis = Jumlah TDN − MTH − BSK − L.MSK.'; }
+            mobCard.querySelectorAll('[data-pct]').forEach(el => {
+              const val = row[el.dataset.pct];
+              el.textContent = val ? val + '%' : '-';
+              if (el.dataset.pct === 'mskPct') {
+                el.classList.toggle('bg-red-100', isOver);
+                el.classList.toggle('text-red-700', isOver);
+                el.classList.toggle('bg-emerald-100', !isOver);
+                el.classList.toggle('text-emerald-700', !isOver);
+              }
+            });
+            const mskInputMob = mobCard.querySelector('[data-field="msk"]');
+            if (mskInputMob) {
+              mskInputMob.value = row.msk || '';
+              mskInputMob.classList.toggle('border-red-400', isOver);
+              mskInputMob.classList.toggle('bg-red-50', isOver);
+              mskInputMob.classList.toggle('text-red-700', isOver);
             }
-
-            const kavCard = mobileCards.querySelector(`.kavling-card[data-kav-id="${kav.id}"]`);
-            if (kavCard) { const total = kav.tphs.reduce((s, x) => s + toNum(x.jlhTdn), 0); const badge = kavCard.querySelector('.kav-total-badge'); if (badge) badge.textContent = fmt(total) + ' tdn'; }
-
-            renderDesktopFooter(getFilteredFlat());
-            updateValidationBanner();
+            const errMsg = mobCard.querySelector('.card-error-msg');
+            if (errMsg) {
+              errMsg.className = `text-[10px] mt-2 card-error-msg ${isOver ? 'text-red-600 font-semibold' : 'text-emerald-600/70'}`;
+              errMsg.innerHTML = isOver
+                ? `<i class="fas fa-exclamation-circle mr-1"></i>MTH + BSK + L.MSK melebihi Jumlah TDN sebesar ${fmt(row.overDiff)} tdn!`
+                : '*MSK otomatis = Jumlah TDN − MTH − BSK − L.MSK.';
+            }
           }
-          updateStats(getFilteredFlat());
-          save();
+          renderDesktopFooter(getFilteredRows());
+          updateValidationBanner();
         }
+
+        updateStats(getFilteredRows());
+        save();
       }
 
       function handleClick(e) {
-        const delTphBtn = e.target.closest('.delete-tph-btn');
-        if (delTphBtn) {
-          const tphId = delTphBtn.dataset.tphId; const kavId = delTphBtn.dataset.kavId;
-          const kav = findKavling(kavId); if (!kav) return;
-          const idx = kav.tphs.findIndex(t => String(t.id) === String(tphId)); if (idx === -1) return;
-          if (kav.tphs.length === 1) {
-            if (!confirm('Ini TPH terakhir di kavling ini. Hapus seluruh kavling?')) return;
-            kavlings = kavlings.filter(x => String(x.id) !== String(kavId));
-          } else { if (!confirm('Hapus TPH ini?')) return; kav.tphs.splice(idx, 1); }
-          save(); renderAll(); showToast('TPH dihapus'); return;
+        // Prioritas tombol aksi agar tidak memicu toggle kartu
+        const actionBtn = e.target.closest('.move-up-btn, .move-down-btn, .delete-btn');
+        if (actionBtn) {
+          if (actionBtn.classList.contains('move-up-btn')) {
+            const rowEl = actionBtn.closest('[data-row-id], [data-card-id]');
+            const id = actionBtn.dataset.id || rowEl?.dataset.rowId || rowEl?.dataset.cardId;
+            moveRow(id, -1);
+            return;
+          }
+          if (actionBtn.classList.contains('move-down-btn')) {
+            const rowEl = actionBtn.closest('[data-row-id], [data-card-id]');
+            const id = actionBtn.dataset.id || rowEl?.dataset.rowId || rowEl?.dataset.cardId;
+            moveRow(id, 1);
+            return;
+          }
+          if (actionBtn.classList.contains('delete-btn')) {
+            const rowEl = actionBtn.closest('[data-row-id], [data-card-id]');
+            const id = rowEl?.dataset.rowId || rowEl?.dataset.cardId;
+            const idx = rows.findIndex(r => String(r.id) === String(id));
+            if (idx === -1) return;
+            const name = rows[idx].noKav || 'baris ini';
+            if (!confirm(`Hapus data "${name}"?`)) return;
+            rows.splice(idx, 1);
+            save();
+            renderAll();
+            showToast('Baris dihapus');
+            return;
+          }
         }
 
-        const addTphBtn = e.target.closest('.add-tph-btn');
-        if (addTphBtn) {
-          const kavId = addTphBtn.dataset.kavId; const kav = findKavling(kavId); if (!kav) return;
-          kav.tphs.push(createEmptyTph()); save(); renderAll(); showToast('TPH ditambahkan');
-          setTimeout(() => {
-            const cards = mobileCards.querySelectorAll(`.kavling-card[data-kav-id="${kavId}"] .tph-card`);
-            const last = cards[cards.length - 1];
-            if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); const inp = last.querySelector('input[data-field="tph"]'); if (inp) inp.focus(); }
-          }, 100);
-          return;
-        }
-
-        const upBtn = e.target.closest('.move-up-btn'); if (upBtn) { moveTph(upBtn.dataset.tphId, -1); return; }
-        const downBtn = e.target.closest('.move-down-btn'); if (downBtn) { moveTph(downBtn.dataset.tphId, 1); return; }
-
-        const toggleTph = e.target.closest('.toggle-tph');
-        if (toggleTph) {
-          const tphId = toggleTph.dataset.tphId; const found = findTphById(tphId);
-          if (found) {
-            found.tph.collapsed = !found.tph.collapsed; save();
-            const card = toggleTph.closest('.tph-card');
-            if (card) { const body = card.querySelector('.tph-body'); const icon = toggleTph.querySelector('.fa-chevron-down'); if (body) body.classList.toggle('card-body-collapsed', found.tph.collapsed); if (icon) icon.classList.toggle('rotate-180', !found.tph.collapsed); }
+        const toggleEl = e.target.closest('.toggle-card');
+        if (toggleEl) {
+          const id = toggleEl.dataset.id;
+          const row = rows.find(r => String(r.id) === String(id));
+          if (row) {
+            row.collapsed = !row.collapsed;
+            save();
+            const card = toggleEl.closest('[data-card-id]');
+            if (card) {
+              const body = card.querySelector('.card-body');
+              const icon = toggleEl.querySelector('.fa-chevron-down');
+              if (body) body.classList.toggle('card-body-collapsed', row.collapsed);
+              if (icon) icon.classList.toggle('rotate-180', !row.collapsed);
+            }
             updateToggleAllBtn();
           }
-          return;
-        }
-
-        const toggleKav = e.target.closest('.toggle-kavling');
-        if (toggleKav) {
-          const kavId = toggleKav.dataset.kavId; const kav = findKavling(kavId);
-          if (kav) {
-            kav.collapsed = !kav.collapsed; save();
-            const card = toggleKav.closest('.kavling-card');
-            if (card) { const body = card.querySelector('.kavling-body'); const icon = toggleKav.querySelector('.fa-chevron-down'); if (body) body.classList.toggle('card-body-collapsed', kav.collapsed); if (icon) icon.classList.toggle('rotate-180', !kav.collapsed); }
-            updateToggleAllBtn();
-          }
-          return;
         }
       }
 
-      function moveTph(tphId, direction) {
-        if (searchQuery.trim()) { showToast('Nonaktifkan pencarian untuk memindah urutan'); return; }
-        const flat = []; kavlings.forEach((k) => k.tphs.forEach((t, ti) => flat.push({ k, ti, t })));
-        const idx = flat.findIndex(x => String(x.t.id) === String(tphId)); if (idx === -1) return;
-        const target = idx + direction; if (target < 0 || target >= flat.length) return;
-        const a = flat[idx], b = flat[target];
-        if (a.k.id === b.k.id) { const arr = a.k.tphs; [arr[a.ti], arr[b.ti]] = [arr[b.ti], arr[a.ti]]; }
-        else { const arrA = a.k.tphs, arrB = b.k.tphs; arrA[a.ti] = b.t; arrB[b.ti] = a.t; }
-        save(); renderAll(); showToast(direction === -1 ? 'TPH dipindah ke atas' : 'TPH dipindah ke bawah');
+      function moveRow(id, direction) {
+        if (searchQuery.trim()) {
+          showToast('Nonaktifkan pencarian untuk memindah urutan');
+          return;
+        }
+        const idx = rows.findIndex(r => String(r.id) === String(id));
+        if (idx === -1) return;
+        const newIdx = idx + direction;
+        if (newIdx < 0 || newIdx >= rows.length) return;
+        [rows[idx], rows[newIdx]] = [rows[newIdx], rows[idx]];
+        save();
+        renderAll();
+        showToast(direction === -1 ? 'Dipindah ke atas' : 'Dipindah ke bawah');
       }
 
       desktopBody.addEventListener('input', handleInput);
       mobileCards.addEventListener('input', handleInput);
       desktopBody.addEventListener('click', handleClick);
       mobileCards.addEventListener('click', handleClick);
-      searchInput.addEventListener('input', () => { searchQuery = searchInput.value; renderAll(); });
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        renderAll();
+      });
+
       toggleAllMobileBtn.addEventListener('click', () => {
-        const allCollapsed = kavlings.length > 0 && kavlings.every(k => k.collapsed && k.tphs.every(t => t.collapsed));
-        const setTo = !allCollapsed;
-        kavlings.forEach(k => { k.collapsed = setTo; k.tphs.forEach(t => t.collapsed = setTo); });
-        save(); renderAll();
+        const shouldCollapse = !rows.every(r => r.collapsed);
+        rows.forEach(r => r.collapsed = shouldCollapse);
+        save();
+        renderAll();
       });
 
       function triggerDownload(blob, filename) {
-        const url = URL.createObjectURL(blob); const a = document.createElement('a');
-        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
       document.getElementById('backupJsonBtn').addEventListener('click', () => {
-        const payload = { rekapDate: meta.rekapDate, kavlings };
+        const payload = { rekapDate: meta.rekapDate, rows };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        triggerDownload(blob, `backup_mutu_buah_${meta.rekapDate}.json`); showToast('Backup JSON diunduh');
+        triggerDownload(blob, `backup_mutu_buah_${meta.rekapDate}.json`);
+        showToast('Backup JSON diunduh');
       });
 
       document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
-        const file = e.target.files[0]; if (!file) return;
+        const file = e.target.files[0];
+        if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const parsed = JSON.parse(reader.result);
-            let restored = [];
-            if (parsed && Array.isArray(parsed.kavlings)) restored = parsed.kavlings;
-            else if (Array.isArray(parsed)) restored = parsed;
-            else if (parsed && Array.isArray(parsed.rows)) {
-              const map = new Map();
-              parsed.rows.forEach(r => {
-                const key = (r.noKav || '') + '|' + (r.kelompok || '');
-                if (!map.has(key)) map.set(key, { id: 'k-' + Date.now() + '-' + Math.random(), noKav: r.noKav || '', kelompok: r.kelompok || '', collapsed: false, tphs: [] });
-                map.get(key).tphs.push({ ...createEmptyTph(), tph: r.tph || '', jlhTdn: r.jlhTdn || '', bjr: r.bjr || '', mth: r.mth || '', lmsk: r.lmsk || '', bsk: r.bsk || '', abnTdn: r.abnTdn || '', brdKg: r.brdKg || '', tikusTdn: r.tikusTdn || '' });
-              });
-              restored = Array.from(map.values());
+            if (Array.isArray(parsed)) {
+              rows = parsed.map(normalizeRow);
+            } else if (parsed && Array.isArray(parsed.rows)) {
+              rows = parsed.rows.map(normalizeRow);
+              if (parsed.rekapDate) setRekapDate(parsed.rekapDate, false);
+            } else {
+              throw new Error('Format tidak valid');
             }
-            if (restored.length === 0) throw new Error('Format tidak valid');
-            kavlings = restored.map(normalizeKavling);
-            if (parsed.rekapDate) setRekapDate(parsed.rekapDate, false);
-            recalcAll(); save(); renderAll(); showToast('Data berhasil dipulihkan');
-          } catch (err) { alert('File JSON tidak valid.'); }
+            // Pastikan semua persentase & MSK dihitung ulang setelah restore
+            rows.forEach(recalcRow);
+            save();
+            renderAll();
+            showToast('Data berhasil dipulihkan');
+          } catch {
+            alert('File JSON tidak valid.');
+          }
           e.target.value = '';
         };
         reader.readAsText(file);
       });
 
       document.getElementById('resetAllBtn').addEventListener('click', () => {
-        if (kavlings.length === 0) return;
-        if (!confirm('Hapus SEMUA data rekap? Pastikan Anda sudah Backup/CSV/PDF.')) return;
-        kavlings = []; save(); renderAll(); showToast('Semua data dihapus');
+        if (rows.length === 0) return;
+        if (!confirm('Hapus SEMUA data rekap? Pastikan Anda sudah Backup/CSV/PDF jika diperlukan.')) return;
+        rows = [];
+        save();
+        renderAll();
+        showToast('Semua data dihapus');
       });
 
-      let toastTimer;
-      function showToast(msg) { toastMsg.textContent = msg; toast.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.add('hidden'), 1800); }
+      function updateStats(list = rows) {
+        statRows.textContent = list.length;
+        let tdn = 0, brd = 0, tikus = 0;
+        list.forEach(r => {
+          tdn += toNum(r.jlhTdn);
+          brd += toNum(r.brdKg);
+          tikus += toNum(r.tikusTdn);
+        });
+        statTdn.textContent = fmt(tdn);
+        statBrd.textContent = fmt(brd);
+        statTikus.textContent = fmt(tikus);
+      }
 
-      // ===== TAMBAH KAVLING (dari tombol sticky bawah) =====
-      function addKavling() {
-        searchQuery = ''; searchInput.value = '';
-        kavlings.push(createEmptyKavling());
-        save(); renderAll();
-        showToast('Kavling baru ditambahkan');
+      let toastTimer;
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 1800);
+      }
+
+      function addRow() {
+        searchQuery = '';
+        searchInput.value = '';
+        rows.push(createEmptyRow());
+        save();
+        renderAll();
+        showToast('Baris ditambahkan');
         setTimeout(() => {
           if (window.innerWidth < 768) {
-            const cards = mobileCards.querySelectorAll('.kavling-card');
-            const last = cards[cards.length - 1];
-            if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); const inp = last.querySelector('input[data-field="noKav"]'); if (inp) inp.focus(); }
+            const lastCard = mobileCards.lastElementChild;
+            if (lastCard) {
+              lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              const inp = lastCard.querySelector('input[data-field="noKav"]');
+              if (inp) inp.focus();
+            }
           } else {
-            const headers = desktopBody.querySelectorAll('.kav-row-header');
-            const lastHeader = headers[headers.length - 1];
-            if (lastHeader) {
-              lastHeader.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              const kavId = lastHeader.dataset.kavHeader;
-              const firstInput = desktopBody.querySelector(`tr[data-kav-id="${kavId}"] input[data-field="noKav"]`);
-              if (firstInput) firstInput.focus();
+            const lastRow = desktopBody.lastElementChild;
+            if (lastRow) {
+              const inp = lastRow.querySelector('input[data-field="noKav"]');
+              if (inp) inp.focus();
             }
           }
         }, 100);
       }
 
-      document.getElementById('addKavlingBtn').addEventListener('click', addKavling);
-
-      // ===== PREVIEW MODAL =====
-      function renderPreviewModal() {
-        const flat = getFilteredFlat();
-        const s = getSummaryRecap(flat);
-        previewSubtitle.textContent = `${meta.rekapDate} · ${kavlings.length} Kavling · ${flat.length} TPH`;
-        previewSummary.innerHTML = `
-          <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100"><p class="text-[9px] text-emerald-600 font-medium">TDN</p><p class="text-sm font-bold text-emerald-800">${fmt(s.totalTdn)}</p></div>
-          <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100"><p class="text-[9px] text-emerald-600 font-medium">MTH (%)</p><p class="text-sm font-bold text-emerald-800">${fmt(s.totalMth)} <span class="text-[10px]">(${s.mthPct}%)</span></p></div>
-          <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100"><p class="text-[9px] text-emerald-600 font-medium">MSK (%)</p><p class="text-sm font-bold text-emerald-800">${fmt(s.totalMsk)} <span class="text-[10px]">(${s.mskPct}%)</span></p></div>
-          <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100"><p class="text-[9px] text-emerald-600 font-medium">L.MSK (%)</p><p class="text-sm font-bold text-emerald-800">${fmt(s.totalLmsk)} <span class="text-[10px]">(${s.lmskPct}%)</span></p></div>
-          <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100"><p class="text-[9px] text-emerald-600 font-medium">BSK (%)</p><p class="text-sm font-bold text-emerald-800">${fmt(s.totalBsk)} <span class="text-[10px]">(${s.bskPct}%)</span></p></div>
-          <div class="bg-amber-50 rounded-xl p-2.5 border border-amber-100"><p class="text-[9px] text-amber-600 font-medium">Abnormal (%)</p><p class="text-sm font-bold text-amber-800">${fmt(s.totalAbn)} <span class="text-[10px]">(${s.abnPct}%)</span></p></div>
-          <div class="bg-sky-50 rounded-xl p-2.5 border border-sky-100"><p class="text-[9px] text-sky-600 font-medium">BRD (Kg)</p><p class="text-sm font-bold text-sky-800">${fmt(s.totalBrd)} <span class="text-[10px]">(${s.brdPct}%)</span></p></div>
-          <div class="bg-red-50 rounded-xl p-2.5 border border-red-100"><p class="text-[9px] text-red-600 font-medium">Tikus (%)</p><p class="text-sm font-bold text-red-800">${fmt(s.totalTikus)} <span class="text-[10px]">(${s.tikusPct}%)</span></p></div>`;
-        previewTableBody.innerHTML = flat.map((f, idx) => `
-          <tr class="hover:bg-slate-50">
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center text-slate-400">${idx + 1}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center font-medium">${esc(f.noKav) || '-'}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${esc(f.kelompok) || '-'}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${esc(f.tphName) || '-'}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center font-semibold text-emerald-700">${fmt(toNum(f.tph.jlhTdn))}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${fmt(toNum(f.tph.mth))}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${fmt(toNum(f.tph.msk))}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${fmt(toNum(f.tph.lmsk))}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${fmt(toNum(f.tph.bsk))}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${fmt(toNum(f.tph.abnTdn))}</td>
-            <td class="border-r border-slate-200 px-2 py-1.5 text-center">${fmt(toNum(f.tph.brdKg))}</td>
-            <td class="px-2 py-1.5 text-center">${fmt(toNum(f.tph.tikusTdn))}</td>
-          </tr>`).join('');
-      }
-      function openPreview() { renderPreviewModal(); previewModal.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
-      function closePreview() { previewModal.classList.add('hidden'); document.body.style.overflow = ''; }
-
-      previewTopBtn.addEventListener('click', openPreview);
-      previewOverlay.addEventListener('click', closePreview);
-      closePreviewBtn.addEventListener('click', closePreview);
-      closePreviewFooterBtn.addEventListener('click', closePreview);
-      previewExportCsvBtn.addEventListener('click', () => { closePreview(); document.getElementById('exportCsvBtn').click(); });
-      previewExportPdfBtn.addEventListener('click', () => { closePreview(); document.getElementById('exportPdfBtn').click(); });
+      document.getElementById('addRowDesktopBtn').addEventListener('click', addRow);
+      document.getElementById('fabAdd').addEventListener('click', addRow);
 
       // ===== EKSPOR CSV =====
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        const flat = getFilteredFlat(); if (flat.length === 0) { showToast('Tidak ada data untuk diekspor'); return; }
-        const s = getSummaryRecap(flat);
-        const headers = ['No Kav','Kelompok','TPH','Jlh TDN','BJR','MTH','MTH %','MSK','MSK %','L.MSK','L.MSK %','BSK','BSK %','Abn TDN','Abn %','BRD Kg','BRD %','Tikus TDN','Tikus %'];
-        const body = flat.map(f => { const t = f.tph; return [f.noKav, f.kelompok, f.tphName, t.jlhTdn, t.bjr, t.mth, t.mthPct?t.mthPct+'%':'', t.msk, t.mskPct?t.mskPct+'%':'', t.lmsk, t.lmskPct?t.lmskPct+'%':'', t.bsk, t.bskPct?t.bskPct+'%':'', t.abnTdn, t.abnPct?t.abnPct+'%':'', t.brdKg, t.brdPct?t.brdPct+'%':'', t.tikusTdn, t.tikusPct?t.tikusPct+'%':'']; });
-        const lines = [
-          ['REKAP MUTU BUAH SAWIT'], ['Tanggal Rekap', meta.rekapDate], ...(searchQuery.trim()?[['Filter Aktif', searchQuery.trim()]]:[]), [],
-          ['RINCIAN TABEL'], headers, ...body, [],
-          ['RINGKASAN REKAP', 'Total', 'Persentase (%)'],
-          ['Total Buah Mentah (MTH)', fmt(s.totalMth), s.mthPct+'%'],
-          ['Total Buah Masak (MSK)', fmt(s.totalMsk), s.mskPct+'%'],
-          ['Total Buah Lewat Masak (L.MSK)', fmt(s.totalLmsk), s.lmskPct+'%'],
-          ['Total Abnormal', fmt(s.totalAbn), s.abnPct+'%'],
-          ['Total BRD (Kg)', fmt(s.totalBrd), s.brdPct+'%'],
-          ['Total Serangan Tikus', fmt(s.totalTikus), s.tikusPct+'%'], [],
-          ['TANDA TANGAN'], TTD_ROLES, TTD_ROLES.map(()=>''), TTD_ROLES.map(()=>''), TTD_ROLES.map(()=>'(........................)')
+        const exportRows = getFilteredRows();
+        if (exportRows.length === 0) { showToast('Tidak ada data untuk diekspor'); return; }
+        const s = getSummaryRecap(exportRows);
+
+        const tableHeaders = [
+          'No Kav', 'Kelompok', 'TPH', 'Jlh TDN', 'BJR',
+          'MTH', 'MTH %', 'MSK', 'MSK %', 'L.MSK', 'L.MSK %', 'BSK', 'BSK %',
+          'Abn TDN', 'Abn %', 'BRD Kg', 'BRD %', 'Tikus TDN', 'Tikus %'
         ];
-        const csv = lines.map(l => l.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
-        triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `rekap_mutu_buah_${meta.rekapDate}.csv`);
+
+        const tableBody = exportRows.map(r => [
+          r.noKav, r.kelompok, r.tph, r.jlhTdn, r.bjr,
+          r.mth, r.mthPct ? r.mthPct + '%' : '',
+          r.msk, r.mskPct ? r.mskPct + '%' : '',
+          r.lmsk, r.lmskPct ? r.lmskPct + '%' : '',
+          r.bsk, r.bskPct ? r.bskPct + '%' : '',
+          r.abnTdn, r.abnPct ? r.abnPct + '%' : '',
+          r.brdKg, r.brdPct ? r.brdPct + '%' : '',
+          r.tikusTdn, r.tikusPct ? r.tikusPct + '%' : ''
+        ]);
+
+        const csvLines = [
+          ['REKAP MUTU BUAH SAWIT'],
+          ['Tanggal Rekap', meta.rekapDate],
+          ...(searchQuery.trim() ? [['Filter Aktif', searchQuery.trim()]] : []),
+          [],
+          ['RINCIAN TABEL DESKTOP'],
+          tableHeaders,
+          ...tableBody,
+          [],
+          ['RINGKASAN REKAP', 'Total', 'Persentase (%)'],
+          ['Total Buah Mentah (MTH)', fmt(s.totalMth), s.mthPct + '%'],
+          ['Total Buah Masak (MSK)', fmt(s.totalMsk), s.mskPct + '%'],
+          ['Total Buah Lewat Masak (L.MSK)', fmt(s.totalLmsk), s.lmskPct + '%'],
+          ['Total Abnormal', fmt(s.totalAbn), s.abnPct + '%'],
+          ['Total BRD (Kg)', fmt(s.totalBrd), s.brdPct + '%'],
+          ['Total Serangan Tikus', fmt(s.totalTikus), s.tikusPct + '%'],
+          [],
+          ['TANDA TANGAN'],
+          TTD_ROLES,
+          TTD_ROLES.map(() => ''),
+          TTD_ROLES.map(() => ''),
+          TTD_ROLES.map(() => '(........................)')
+        ];
+
+        const csvContent = csvLines
+          .map(line => line.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+          .join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        triggerDownload(blob, `rekap_mutu_buah_${meta.rekapDate}.csv`);
         showToast('CSV rekap & tabel diunduh');
       });
 
       // ===== EKSPOR PDF =====
       document.getElementById('exportPdfBtn').addEventListener('click', () => {
-        const flat = getFilteredFlat(); if (flat.length === 0) { showToast('Tidak ada data untuk diekspor'); return; }
-        if (!window.jspdf || !window.jspdf.jsPDF) { alert('Library PDF belum termuat.'); return; }
-        const s = getSummaryRecap(flat);
+        const exportRows = getFilteredRows();
+        if (exportRows.length === 0) { showToast('Tidak ada data untuk diekspor'); return; }
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          alert('Library PDF belum termuat. Pastikan perangkat terhubung ke internet lalu muat ulang halaman.');
+          return;
+        }
+        const s = getSummaryRecap(exportRows);
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const pageW = doc.internal.pageSize.getWidth(); const pageH = doc.internal.pageSize.getHeight();
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('REKAP MUTU BUAH SAWIT', pageW / 2, 15, { align: 'center' });
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
-        const metaLine = searchQuery.trim() ? `Tanggal Rekap : ${meta.rekapDate}   |   Filter : ${searchQuery.trim()}` : `Tanggal Rekap : ${meta.rekapDate}`;
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text('REKAP MUTU BUAH SAWIT', pageW / 2, 15, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        const metaLine = searchQuery.trim()
+          ? `Tanggal Rekap : ${meta.rekapDate}   |   Filter : ${searchQuery.trim()}`
+          : `Tanggal Rekap : ${meta.rekapDate}`;
         doc.text(metaLine, pageW / 2, 21, { align: 'center' });
-        const headers = ['No Kav','Kel','TPH','Jlh TDN','BJR','MTH','%','MSK','%','L.MSK','%','BSK','%','Abn','%','BRD','%','Tikus','%'];
-        const body = flat.map(f => { const t = f.tph; return [f.noKav||'-', f.kelompok||'-', f.tphName||'-', t.jlhTdn||'0', t.bjr||'-', t.mth||'0', t.mthPct?t.mthPct+'%':'-', t.msk||'0', t.mskPct?t.mskPct+'%':'-', t.lmsk||'0', t.lmskPct?t.lmskPct+'%':'-', t.bsk||'0', t.bskPct?t.bskPct+'%':'-', t.abnTdn||'0', t.abnPct?t.abnPct+'%':'-', t.brdKg||'0', t.brdPct?t.brdPct+'%':'-', t.tikusTdn||'0', t.tikusPct?t.tikusPct+'%':'-']; });
-        doc.autoTable({ startY: 26, head: [headers], body, theme: 'grid', styles: { fontSize: 7, cellPadding: 1.5, halign: 'center', valign: 'middle' }, headStyles: { fillColor: [30,41,59], textColor: 255, fontStyle: 'bold', fontSize: 6.8 }, margin: { left: 10, right: 10 } });
-        let recapY = doc.lastAutoTable.finalY + 8; if (recapY + 70 > pageH) { doc.addPage(); recapY = 20; }
-        doc.autoTable({ startY: recapY, head: [['Kategori Buah','Total','Persentase (%)']], body: [['Total Buah Mentah (MTH)', fmt(s.totalMth), `${s.mthPct}%`], ['Total Buah Masak (MSK)', fmt(s.totalMsk), `${s.mskPct}%`], ['Total Buah Lewat Masak (L.MSK)', fmt(s.totalLmsk), `${s.lmskPct}%`], ['Total Abnormal', fmt(s.totalAbn), `${s.abnPct}%`], ['Total BRD (Kg)', fmt(s.totalBrd), `${s.brdPct}%`], ['Total Serangan Tikus', fmt(s.totalTikus), `${s.tikusPct}%`]], theme: 'grid', styles: { fontSize: 9, cellPadding: 2.5, halign: 'center', valign: 'middle' }, headStyles: { fillColor: [5,150,105], textColor: 255, fontStyle: 'bold' }, columnStyles: { 0: { halign: 'left', cellWidth: 95 }, 1: { halign: 'center', cellWidth: 40 }, 2: { halign: 'center', cellWidth: 40 } }, margin: { left: (pageW - 175) / 2 } });
-        const sigY = doc.lastAutoTable.finalY + 14; const marginX = 12, usableW = pageW - marginX * 2, colW = usableW / TTD_ROLES.length; doc.setFontSize(9);
-        TTD_ROLES.forEach((role, i) => { const cx = marginX + colW * i + colW / 2; doc.setFont('helvetica','bold'); doc.text(role, cx, sigY, { align: 'center' }); doc.setFont('helvetica','normal'); doc.text('( ........................ )', cx, sigY + 22, { align: 'center' }); });
-        doc.save(`rekap_mutu_buah_${meta.rekapDate}.pdf`); showToast('PDF rekap & tabel diunduh');
+
+        const desktopHeaders = [
+          'No Kav', 'Kel', 'TPH', 'Jlh TDN', 'BJR',
+          'MTH', '%', 'MSK', '%', 'L.MSK', '%', 'BSK', '%',
+          'Abn', '%', 'BRD', '%', 'Tikus', '%'
+        ];
+
+        const desktopRows = exportRows.map(r => [
+          r.noKav || '-',
+          r.kelompok || '-',
+          r.tph || '-',
+          r.jlhTdn || '0',
+          r.bjr || '-',
+          r.mth || '0', r.mthPct ? r.mthPct + '%' : '-',
+          r.msk || '0', r.mskPct ? r.mskPct + '%' : '-',
+          r.lmsk || '0', r.lmskPct ? r.lmskPct + '%' : '-',
+          r.bsk || '0', r.bskPct ? r.bskPct + '%' : '-',
+          r.abnTdn || '0', r.abnPct ? r.abnPct + '%' : '-',
+          r.brdKg || '0', r.brdPct ? r.brdPct + '%' : '-',
+          r.tikusTdn || '0', r.tikusPct ? r.tikusPct + '%' : '-'
+        ]);
+
+        doc.autoTable({
+          startY: 26,
+          head: [desktopHeaders],
+          body: desktopRows,
+          theme: 'grid',
+          styles: { fontSize: 7, cellPadding: 1.5, halign: 'center', valign: 'middle' },
+          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: 'bold', fontSize: 6.8 },
+          margin: { left: 10, right: 10 }
+        });
+
+        let recapStartY = doc.lastAutoTable.finalY + 8;
+        if (recapStartY + 70 > pageH) {
+          doc.addPage();
+          recapStartY = 20;
+        }
+
+        doc.autoTable({
+          startY: recapStartY,
+          head: [['Kategori Buah', 'Total', 'Persentase (%)']],
+          body: [
+            ['Total Buah Mentah (MTH)', fmt(s.totalMth), `${s.mthPct}%`],
+            ['Total Buah Masak (MSK)', fmt(s.totalMsk), `${s.mskPct}%`],
+            ['Total Buah Lewat Masak (L.MSK)', fmt(s.totalLmsk), `${s.lmskPct}%`],
+            ['Total Abnormal', fmt(s.totalAbn), `${s.abnPct}%`],
+            ['Total BRD (Kg)', fmt(s.totalBrd), `${s.brdPct}%`],
+            ['Total Serangan Tikus', fmt(s.totalTikus), `${s.tikusPct}%`]
+          ],
+          theme: 'grid',
+          styles: { fontSize: 9, cellPadding: 2.5, halign: 'center', valign: 'middle' },
+          headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: 'bold' },
+          columnStyles: {
+            0: { halign: 'left', cellWidth: 95 },
+            1: { halign: 'center', cellWidth: 40 },
+            2: { halign: 'center', cellWidth: 40 }
+          },
+          margin: { left: (pageW - 175) / 2 }
+        });
+
+        const sigStartY = doc.lastAutoTable.finalY + 14;
+        const marginX = 12;
+        const usableW = pageW - marginX * 2;
+        const colW = usableW / TTD_ROLES.length;
+
+        doc.setFontSize(9);
+        TTD_ROLES.forEach((role, i) => {
+          const centerX = marginX + colW * i + colW / 2;
+          doc.setFont('helvetica', 'bold');
+          doc.text(role, centerX, sigStartY, { align: 'center' });
+
+          doc.setFont('helvetica', 'normal');
+          doc.text('( ........................ )', centerX, sigStartY + 22, { align: 'center' });
+        });
+
+        doc.save(`rekap_mutu_buah_${meta.rekapDate}.pdf`);
+        showToast('PDF rekap & tabel diunduh');
       });
 
       let resizeTimer;
-      window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { const isMobile = window.innerWidth < 768; if (isMobile !== lastIsMobile) { lastIsMobile = isMobile; renderAll(); } }, 150); });
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const isMobile = window.innerWidth < 768;
+          if (isMobile !== lastIsMobile) {
+            lastIsMobile = isMobile;
+            renderAll();
+          }
+        }, 150);
+      });
 
       renderAll();
     })();
